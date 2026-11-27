@@ -391,12 +391,6 @@ class Game
     }
 
 
-    getPlayerById(id)
-    {
-        return this.getPlayers().filter(p => p.getId() === id)[0] ?? null;
-    }
-
-
     getNumPlayers()
     {
         return this.getPlayers().length;
