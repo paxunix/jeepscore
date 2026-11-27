@@ -101,6 +101,7 @@
     .gamemeta, .gameControl { justify-content: space-between; }
     .gamemeta { margin-top: 1em; }
     .timeTable, .scoreMethod { font-size: 1.125rem; }
+    .scoreMethod { margin-top: .25rem; text-align: left; }
     .playerEntry, .pastGameEntry { padding-block: .7rem; border-bottom: 1px solid #b6c2bb; }
     .playerName { flex: 1 1 10em; }
     .playerBid { width: 6em; }
@@ -1336,6 +1337,7 @@ class GameUI
         <p class="result" hidden></p>
         <table class="scoreBoard">
         </table>
+        <div class="scoreMethod">Scoring: <span class="ruleName"></span></div>
         <div class="gamemeta">
           <div class="timeTable">
             <div class="startTime">
@@ -1352,7 +1354,6 @@ class GameUI
         </div>
         <div class="buttonRow gameControl">
           <button id="endGame">End</button>
-          <span class="scoreMethod">Scoring: <span class="ruleName"></span></span>
         </div>
       </div>
     </fieldset>
