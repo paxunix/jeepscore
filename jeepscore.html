@@ -76,7 +76,6 @@
     .scoreBoard .name { width: 42%; font-weight: bold; text-align: left; }
     .scoreBoard .score { text-align: center; }
     .scoreBoard .bid { font-size: 1.1em; font-weight: bold; }
-    .rowStatus { display: block; font-size: 1rem; font-weight: 550; }
     .yellow { background: #ffe8a8; }
     .win { background: #c4ead2; }
     .lose { background: #f6d6cb; }
@@ -780,12 +779,7 @@ class GameUI
             $td.innerText = data[c.prop];
             $td.classList.add(...c.classList);
             if (c.prop === "name")
-            {
-                const status = document.createElement("span");
-                status.className = "rowStatus";
-                status.textContent = data.status;
-                $td.append(" ", status);
-            }
+                $td.setAttribute("aria-label", data.name + ", " + data.status);
 
             $tr.appendChild($td);
         }

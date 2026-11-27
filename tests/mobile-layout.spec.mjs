@@ -47,7 +47,7 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 800, height: 360 }
             await expect(page.locator('.counter')).toHaveText('2');
             await subtract.tap();
             await expect(page.locator('.counter')).toHaveText('1');
-            await expect(page.locator('.rowStatus')).toHaveCount(3);
+            await expect(page.locator('td.name')).toHaveText(['AlexandriaSmith', 'Jo', 'Sam']);
 
             page.once('dialog', dialog => dialog.accept());
             await page.getByRole('button', { name: 'End' }).tap();

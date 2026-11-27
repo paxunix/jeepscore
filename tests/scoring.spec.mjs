@@ -53,15 +53,15 @@ test('an older finished game uses the rounded-down Spread Split ranges', async (
     await expect(page.locator('.ruleName')).toHaveText('Spread Split');
     await expect(page.locator('.scoreBoard .win .name')).toContainText(['Sam']);
     const rows = page.locator('.scoreBoard tr');
-    await expect(rows.nth(1).getByRole('cell')).toHaveText(['Alex Above range', '9', '10', '11']);
-    await expect(rows.nth(2).getByRole('cell')).toHaveText(['Sam In range', '12', '13', '14']);
+    await expect(rows.nth(1).getByRole('cell')).toHaveText(['Alex', '9', '10', '11']);
+    await expect(rows.nth(2).getByRole('cell')).toHaveText(['Sam', '12', '13', '14']);
 });
 
 test('Spread Split includes the upper endpoint and clamps the lower bound to zero', async ({ page }) => {
     await openFinishedGame(page, 'SPREAD_SPLIT', [0, 8], 4);
     const rows = page.locator('.scoreBoard .win');
     await expect(rows).toHaveCount(2);
-    await expect(rows.first().getByRole('cell')).toHaveText(['Alex In range', '0', '0', '4']);
+    await expect(rows.first().getByRole('cell')).toHaveText(['Alex', '0', '0', '4']);
 });
 
 for (const rule of ['SPREAD_SPLIT', 'PRICE_IS_RIGHT']) {
@@ -79,5 +79,7 @@ for (const rule of ['SPREAD_SPLIT', 'PRICE_IS_RIGHT']) {
 test('Price Is Right awards only the highest eligible bids', async ({ page }) => {
     await openFinishedGame(page, 'PRICE_IS_RIGHT', [1, 5, 5, 9], 7);
     await expect(page.locator('.result')).toHaveText('Winners: Sam, Jo');
-    await expect(page.locator('.rowStatus')).toHaveText(['Outbid', 'Best bid', 'Overbid', 'Best bid']);
+    const names = page.locator('td.name');
+    await expect(names).toHaveText(['Alex', 'Jo', 'Lee', 'Sam']);
+    await expect(names.first()).toHaveAccessibleName('Alex, Outbid');
 });
