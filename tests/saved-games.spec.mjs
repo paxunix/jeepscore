@@ -102,3 +102,62 @@ test('history restores each game and clears the board for list and deleted links
     await expect(page.locator('#currentGameSlot')).toBeEmpty();
     await expect(page.getByRole('checkbox')).toHaveCount(1);
 });
+
+async function failWrites(page) {
+    await page.evaluate(() => {
+        window.restoreWrites = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
+    });
+}
+
+test('a failed count or End keeps the saved state and permits a retry', async ({ page }) => {
+    await startGame(page, 'Alex');
+    await failWrites(page);
+    await page.locator('.counter').click();
+    await expect(page.getByRole('alert')).toContainText('Count 1 was not saved');
+    await expect(page.locator('.counter')).toHaveText('0');
+    await expect(page.locator('.current .labelText')).toContainText('0#');
+    await page.getByRole('button', { name: 'End' }).click();
+    await expect(page.getByRole('button', { name: 'End' })).toBeEnabled();
+    await page.evaluate(() => { Storage.prototype.setItem = window.restoreWrites; });
+    await page.locator('.counter').click();
+    await expect(page.locator('#storageMessage')).toBeHidden();
+    await page.reload();
+    await expect(page.locator('.counter')).toHaveText('1');
+});
+
+test('failed deletion and failed Start preserve the selection and roster', async ({ page }) => {
+    const original = await startGame(page, 'Alex');
+    await page.getByRole('checkbox').check();
+    await failWrites(page);
+    for (const name of ['Delete', 'Delete All']) {
+        await page.getByRole('button', { name, exact: true }).click();
+        await expect(page.getByRole('checkbox')).toBeChecked();
+        await expect(page).toHaveURL(original);
+    }
+    await startGame(page, 'Sam');
+    await expect(page.getByRole('button', { name: 'Start' })).toBeEnabled();
+    await expect(page.getByPlaceholder('Player name')).toHaveValue('Sam');
+    await expect(page).toHaveURL(original);
+});
+
+for (const invalid of ['{broken', '[]', '{"bad":{"players":[]}}']) {
+    test('preserve unreadable storage: ' + invalid, async ({ page }) => {
+        await page.evaluate(raw => localStorage.setItem('jeepscore-CurrentGames', raw), invalid);
+        await page.reload();
+        await expect(page.getByRole('alert')).toContainText('Cannot read saved games');
+        await startGame(page, 'Alex');
+        expect(await page.evaluate(() => localStorage.getItem('jeepscore-CurrentGames'))).toBe(invalid);
+        await expect(page.getByRole('button', { name: 'Start' })).toBeEnabled();
+    });
+}
+
+test('a blocked read preserves the game link for recovery', async ({ page }) => {
+    const url = await startGame(page, 'Alex');
+    await page.addInitScript(() => {
+        Storage.prototype.getItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
+    });
+    await page.reload();
+    await expect(page.getByRole('alert')).toContainText('Cannot read saved games');
+    await expect(page).toHaveURL(url);
+});

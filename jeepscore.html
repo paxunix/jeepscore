@@ -242,7 +242,7 @@ class GameManager
     }
 
 
-    selectGame(game)
+    selectGame(game, savedGames)
     {
         this.setGame(game);
         const slot = document.querySelector("#currentGameSlot");
@@ -251,55 +251,45 @@ class GameManager
         else
             slot.replaceChildren();
 
-        GameUI.setupPastGamesUi();
+        GameUI.setupPastGamesUi(savedGames);
         GameUI.updateUrl(game);
-    }
-
-
-    endGame()
-    {
-        let game = this.getCurrentGame();
-        game.end();
-
-        GameManager.saveGame(game);
-    }
-
-
-    static getPastGamesCount()
-    {
-        let savedData = GameManager._getRawSavedGamesData();
-        return Object.keys(savedData).length;
-    }
-
-
-    static getLatestSavedGame()
-    {
-        let gameId = GameUI.getGameIdFromUrl(window.location.href);
-
-        if (gameId)
-        {
-            let savedData = GameManager._getRawSavedGamesData();
-            if (Object.hasOwn(savedData, gameId))
-                return new Game(savedData[gameId]);
-        }
-
-        return null;
     }
 
 
     static _getRawSavedGamesData()
     {
-        let jsonStr = localStorage.getItem(STORAGE_KEY_CURRENT) ?? "{}";
-        let gameData = JSON.parse(jsonStr);
+        try
+        {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CURRENT) ?? "{}");
+            if (!saved || typeof saved !== "object" || Array.isArray(saved))
+                throw new Error("Invalid saved game collection");
 
-        return gameData;
+            for (const record of Object.values(saved))
+            {
+                const game = record?.data ?? record;
+                if (!Array.isArray(game?.players) || !Number.isFinite(Date.parse(game.startTime)) ||
+                    (game.endTime && !Number.isFinite(Date.parse(game.endTime))))
+                    throw new Error("Invalid saved game");
+                for (const player of game.players)
+                {
+                    if (typeof (player?.data ?? player)?.name !== "string")
+                        throw new Error("Invalid saved player");
+                }
+            }
+            return saved;
+        }
+        catch
+        {
+            GameUI.showStorageMessage("Cannot read saved games. The existing data has been preserved.");
+            return null;
+        }
     }
 
 
     static getSavedGames()
     {
-        return Object.values(GameManager._getRawSavedGamesData())
-            .map(data => new Game(data));
+        const saved = GameManager._getRawSavedGamesData();
+        return saved && Object.values(saved).map(data => new Game(data));
     }
 
 
@@ -307,42 +297,47 @@ class GameManager
     {
         let data = GameManager._getRawSavedGamesData();
 
+        if (!data) return false;
         for (const id of gameIds)
             delete data[id];
 
-        GameManager.saveCurrentGameData(data);
+        return GameManager.saveCurrentGameData(data);
     }
 
 
     static deleteAllGames()
     {
-        localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify({}));
+        return GameManager._getRawSavedGamesData() !== null && GameManager.saveCurrentGameData({});
     }
 
 
     static saveCurrentGameData(data)
     {
-        localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify(data ?? {}));
+        try
+        {
+            localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify(data));
+        }
+        catch
+        {
+            GameUI.showStorageMessage("Cannot save changes on this device. Check browser storage and try again.");
+            return false;
+        }
+        GameUI.showStorageMessage("");
+        return true;
     }
 
 
     static saveGame(game)
     {
         let data = GameManager._getRawSavedGamesData();
+        if (!data) return false;
         data[game.getId()] = game.getRawData();
 
         let dropDates = Object.keys(data).sort().slice(0, -MAX_SAVE_GAME_COUNT);
         for (let d of dropDates)
             delete data[d];
 
-        GameManager.saveCurrentGameData(data);
-    }
-
-
-    static getSavedGameRawData(gameId)
-    {
-        let data = GameManager._getRawSavedGamesData();
-        return data[gameId];
+        return GameManager.saveCurrentGameData(data);
     }
 }
 
@@ -735,6 +730,14 @@ class GameUI
     }
 
 
+    static showStorageMessage(message)
+    {
+        const status = document.querySelector("#storageMessage");
+        status.textContent = message;
+        status.hidden = !message;
+    }
+
+
     static delaySetFocus(el)
     {
         window.setTimeout(() => { el.focus() }, 0);
@@ -893,7 +896,7 @@ class GameUI
 
     static counter_click(evt)
     {
-        let game = window.gameManager.getCurrentGame();
+        const game = new Game(window.gameManager.getCurrentGame());
         game.incCount();
         GameUI.updateGameCount(game);
     }
@@ -901,7 +904,7 @@ class GameUI
 
     static dec_click(evt)
     {
-        let game = window.gameManager.getCurrentGame();
+        const game = new Game(window.gameManager.getCurrentGame());
         game.decCount();
         GameUI.updateGameCount(game);
     }
@@ -909,10 +912,16 @@ class GameUI
 
     static updateGameCount(game)
     {
+        if (!GameManager.saveGame(game))
+        {
+            const status = document.querySelector("#storageMessage");
+            status.append(" Count " + game.getCount() + " was not saved. Retry the tap.");
+            return;
+        }
+        window.gameManager.setGame(game);
         const panel = document.querySelector("#currentGameSlot");
         GameUI.updateCounter(panel, game);
         GameUI.renderScoreBoard(panel, game.getScoreData());
-        GameManager.saveGame(game);
         const label = document.querySelector(".pastGamesList .current .labelText");
         if (label)
             label.textContent = GameUI.getGameDisplayString(game);
@@ -925,13 +934,12 @@ class GameUI
         if (players.length === 0)
             return;
 
-        GameUI.replaceChildrenWithElement(document.querySelector("#playerEntryContainer"), null);
-
         const selector = document.querySelector("#newGameSlot .scoreAlgo");
         let newGame = new Game({players, scoreAlgorithm: selector.value});
-        selector.selectedIndex = 0;
         newGame.start();
-        GameManager.saveGame(newGame);
+        if (!GameManager.saveGame(newGame)) return;
+        selector.selectedIndex = 0;
+        document.querySelector("#playerEntryContainer").replaceChildren();
         window.gameManager.selectGame(newGame);
         GameUI.setUiState_allowStart();
     }
@@ -942,12 +950,10 @@ class GameUI
         if (window.confirm("Are you sure you want to end this game?") !== true)
             return;
 
-        let currentGame = window.gameManager.getCurrentGame();
-
-        window.gameManager.endGame();
-
-        GameUI.renderGame(currentGame, document.querySelector("#currentGameSlot"));
-        GameUI.setupPastGamesUi();
+        const game = new Game(window.gameManager.getCurrentGame());
+        game.end();
+        if (GameManager.saveGame(game))
+            window.gameManager.selectGame(game);
     }
 
 
@@ -976,9 +982,9 @@ class GameUI
         }
 
         let gameId = $checked[0].value;
-        let rawGameData = GameManager.getSavedGameRawData(gameId);
-
-        window.gameManager.selectGame(rawGameData ? new Game(rawGameData) : null);
+        const games = GameManager.getSavedGames();
+        if (games)
+            window.gameManager.selectGame(games.find(game => game.getId() === gameId) ?? null, games);
     }
 
 
@@ -996,7 +1002,7 @@ class GameUI
             return;
 
         const ids = Array.from($checked, input => input.value);
-        GameManager.deleteSavedGames(ids);
+        if (!GameManager.deleteSavedGames(ids)) return;
         if (ids.includes(window.gameManager.getCurrentGame()?.getId()))
             window.gameManager.selectGame(null);
         else
@@ -1009,7 +1015,7 @@ class GameUI
         if (window.confirm("Are you sure you want to delete all saved games?") !== true)
             return;
 
-        GameManager.deleteAllGames();
+        if (!GameManager.deleteAllGames()) return;
 
         window.gameManager.selectGame(null);
     }
@@ -1036,29 +1042,24 @@ class GameUI
         let gameId = evt.target.closest(".pastGameEntry")
             .querySelector("input").value;
 
-        let newGame = new Game(GameManager.getSavedGameRawData(gameId));
-        let currentGame = window.gameManager.getCurrentGame();
-
-        // Since we're not changing game IDs, we can modify the games
-        // as needed.  But, if the game entry being renamed is the current
-        // game, make changes on the game manager's current game object
-        // (otherwise, they'll be overwritten on next user action causing a
-        // save).
-        if (currentGame && currentGame.getId() === gameId)
+        const games = GameManager.getSavedGames();
+        if (!games) return;
+        const newGame = games.find(game => game.getId() === gameId);
+        if (!newGame)
         {
-            newGame = currentGame;
+            GameUI.setupCurrentGameUi();
+            return;
         }
 
         let name = window.prompt("Name this game:", newGame.getName());
         if (name !== null)
         {
-            name = name.trim();
-            if (name === "")
-                name = null;
-
-            newGame.setName(name);
-            GameManager.saveGame(newGame);
-            GameUI.setupPastGamesUi();
+            newGame.setName(name.trim());
+            if (!GameManager.saveGame(newGame)) return;
+            if (window.gameManager.getCurrentGame()?.getId() === gameId)
+                window.gameManager.selectGame(newGame);
+            else
+                GameUI.setupPastGamesUi();
         }
     }
 
@@ -1141,12 +1142,13 @@ class GameUI
     }
 
 
-    static setupPastGamesUi()
+    static setupPastGamesUi(games = GameManager.getSavedGames())
     {
+        if (!games) return;
         let slot = document.querySelector("#pastGamesSlot");
-        GameUI.renderPastGames(document, slot);
+        GameUI.renderPastGames(document, slot, games);
 
-        let hasSavedGames = GameManager.getPastGamesCount() > 0;
+        let hasSavedGames = games.length > 0;
         slot.querySelector("#loadGameButton").disabled = !hasSavedGames;
         slot.querySelector("#deleteGameButton").disabled = !hasSavedGames;
         slot.querySelector("#deleteAllGamesButton").disabled = !hasSavedGames;
@@ -1186,7 +1188,18 @@ class GameUI
 
     static setupCurrentGameUi()
     {
-        window.gameManager.selectGame(GameManager.getLatestSavedGame());
+        const games = GameManager.getSavedGames();
+        if (!games)
+        {
+            window.gameManager.setGame(null);
+            document.querySelector("#currentGameSlot").replaceChildren();
+            document.querySelector("#pastGamesSlot").replaceChildren();
+            document.title = "Jeep Score";
+            return;
+        }
+        GameUI.showStorageMessage("");
+        const id = GameUI.getGameIdFromUrl(window.location.href);
+        window.gameManager.selectGame(games.find(game => game.getId() === id) ?? null, games);
     }
 
 
@@ -1238,21 +1251,20 @@ class GameUI
     }
 
 
-    static renderPastGames(templateDoc, destEl)
+    static renderPastGames(templateDoc, destEl, games)
     {
         let pastGamesTmpl = GameUI.
             cloneFromTemplate(templateDoc, "#pastGamesContainerTmpl");
 
         let $list = pastGamesTmpl.querySelector(".pastGamesList");
 
-        let numGames = GameManager.getPastGamesCount();
+        let numGames = games.length;
 
         GameUI.makeLegend(`Saved Games (${numGames})`,
             pastGamesTmpl.querySelector("fieldset"));
 
         if (numGames !== 0)
         {
-            let games = GameManager.getSavedGames();
             let currentGame = window.gameManager.getCurrentGame();
 
             // Show games from newest to oldest
@@ -1476,6 +1488,7 @@ class GameUI
   </template>
 
   <div class="game">
+    <p id="storageMessage" role="alert" hidden></p>
     <div id="currentGameSlot"></div>
     <div id="newGameSlot"></div>
     <div id="pastGamesSlot"></div>
