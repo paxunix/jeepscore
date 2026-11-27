@@ -78,6 +78,25 @@ test('count changes update only the active label and stop at End', async ({ page
     await expect(label).toContainText('0#');
 });
 
+test('plus and minus keys count only while the game is active and focus is outside fields', async ({ page }) => {
+    await startGame(page, 'Alex');
+    await page.keyboard.press('+');
+    await expect(page.locator('.counter')).toHaveText('1');
+    await page.keyboard.press('-');
+    await expect(page.locator('.counter')).toHaveText('0');
+    await page.keyboard.press('-');
+    await expect(page.locator('.counter')).toHaveText('0');
+
+    await page.locator('#helpButton').focus();
+    await page.keyboard.press('+');
+    await expect(page.locator('.counter')).toHaveText('1');
+
+    await page.getByRole('button', { name: 'End' }).click();
+    await page.keyboard.press('+');
+    await page.keyboard.press('-');
+    await expect(page.locator('.counter')).toHaveText('1');
+});
+
 test('history restores each game and clears the board for list and deleted links', async ({ page }) => {
     const first = await startGame(page, 'Alex');
     await page.locator('.counter').click();

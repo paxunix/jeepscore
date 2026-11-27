@@ -546,6 +546,23 @@ class GameUI
 
         window.addEventListener("popstate", GameUI.setupCurrentGameUi);
         GameUI.allowBodyClick();
+        document.addEventListener("keydown", evt => {
+            if (evt.key !== "+" && evt.key !== "-")
+                return;
+            if (evt.target.closest("input, textarea, select, [contenteditable=true]") ||
+                document.querySelector("#gameHelp").open)
+                return;
+
+            const selector = evt.key === "+"
+                ? "#currentGameSlot .inccount"
+                : "#currentGameSlot .deccount";
+            const button = document.querySelector(selector);
+            if (button && !button.disabled)
+            {
+                evt.preventDefault();
+                button.click();
+            }
+        });
         document.querySelector("#helpButton").addEventListener("click", () => {
             document.querySelector("#gameHelp").showModal();
         });
