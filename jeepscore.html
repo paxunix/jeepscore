@@ -776,6 +776,7 @@ class GameUI
             document.querySelector("#playerEntryContainer");
 
         playerEntryContainer.appendChild(playerEntryDiv);
+        GameUI.setUiState_allowStart();
 
         GameUI.delaySetFocus(
             Array.from(playerEntryContainer.querySelectorAll(".playerName"))
@@ -951,6 +952,8 @@ class GameUI
     static start_click(evt)
     {
         let players = GameUI.getEnteredPlayers();
+        if (players.length === 0)
+            return;
 
         GameUI.replaceChildrenWithElement(document.querySelector("#playerEntryContainer"), null);
 
@@ -1147,8 +1150,9 @@ class GameUI
         for (const entry of document.querySelectorAll(".playerEntry"))
         {
             const player = GameUI.confirmedPlayers.get(entry);
-            if (player)
-                players.push(player);
+            if (!player)
+                return [];
+            players.push(player);
         }
 
         return players;
@@ -1157,14 +1161,8 @@ class GameUI
 
     static setUiState_allowStart()
     {
-        let allowStart = false;
-
-        if (GameUI.getEnteredPlayers().length > 0)
-            allowStart = true;
-        else
-            allowStart = false;
-
-        document.querySelector("#newGameSlot #startGameButton").disabled = !allowStart;
+        document.querySelector("#newGameSlot #startGameButton").disabled =
+            GameUI.getEnteredPlayers().length === 0;
     }
 
 

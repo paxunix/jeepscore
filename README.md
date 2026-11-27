@@ -46,10 +46,10 @@ Everyone agrees who's playing.
 
 The order of player entry doesn't matter.
 
-Each person taps Add Player and enters their name and bid (how many Jeeps
-they think the group will see).  Each person's bid is hidden until the last
-person taps Start--otherwise you could change your bid based on what
-others were bidding.
+Each person taps Add Player, enters their name and a bid in whole Jeeps
+(zero is allowed), then taps Bid! to confirm. The game hides the bid before
+the next player takes the phone. Once every player has confirmed, tap Start
+to reveal the bids. Remove any unused player row before starting.
 
 Once the game is started it's active until you tap End.  If you've ended a
 game you cannot restart it.
