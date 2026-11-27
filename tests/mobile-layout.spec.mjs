@@ -29,6 +29,16 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 800, height: 360 }
             await page.getByRole('button', { name: 'Rename' }).tap();
             await expect(page.locator('.labelText')).toContainText(title);
             await checkPageWidth(page);
+            const table = await page.locator('.scoreBoard').boundingBox();
+            const rule = await page.locator('.scoreBoard + .scoreMethod').boundingBox();
+            expect(rule.x).toBeCloseTo(table.x, 0);
+            expect(rule.y).toBeGreaterThanOrEqual(table.y + table.height);
+            for (const row of await page.locator('.buttonRow').all()) {
+                const footer = await row.boundingBox();
+                const help = await row.getByRole('button', { name: 'Help' }).boundingBox();
+                expect(help.x + help.width).toBeCloseTo(footer.x + footer.width, 0);
+                expect(help.y + help.height).toBeCloseTo(footer.y + footer.height, 0);
+            }
             const add = page.getByRole('button', { name: /Increase count/ });
             const subtract = page.getByRole('button', { name: 'Decrease count' });
             const plus = add.getByText('+', { exact: true });

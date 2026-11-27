@@ -91,14 +91,14 @@
     .win { background: #c4ead2; }
     .lose { background: #f6d6cb; }
 
-    .buttonRow, .gamemeta, .playerEntry, .isCurrent, .pastGameLabel {
+    .buttonRow, .playerEntry, .isCurrent, .pastGameLabel {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: .5rem;
     }
-    .buttonRow, .helpButton { margin-block: .6rem; }
-    .gamemeta, .gameControl { justify-content: space-between; }
+    .buttonRow { margin-block: .6rem; }
+    .helpButton { margin-inline-start: auto; }
     .gamemeta { margin-top: 1em; }
     .timeTable, .scoreMethod { font-size: 1.125rem; }
     .scoreMethod { margin-top: .25rem; text-align: left; }
@@ -1350,10 +1350,10 @@ class GameUI
               Elapsed: <span class="elapsedTimeValue"></span>
             </div>
           </div>
-          <div><button type="button" class="helpButton">Help</button></div>
         </div>
-        <div class="buttonRow gameControl">
+        <div class="buttonRow">
           <button id="endGame">End</button>
+          <button type="button" class="helpButton">Help</button>
         </div>
       </div>
     </fieldset>
@@ -1368,9 +1368,9 @@ class GameUI
           <button id="loadGameButton">Load</button>
           <button id="deleteGameButton">Delete</button>
           <button id="deleteAllGamesButton">Delete All</button>
+          <button type="button" class="helpButton">Help</button>
         </div>
       </div>
-      <div><button type="button" class="helpButton">Help</button></div>
     </fieldset>
   </template>
 
@@ -1397,9 +1397,9 @@ class GameUI
           <div class="buttonRow">
             <button id="addPlayer">Add Player</button>
             <button id="startGameButton">Start</button>
+            <button type="button" class="helpButton">Help</button>
           </div>
         </div>
-        <div><button type="button" class="helpButton">Help</button></div>
     </fieldset>
   </template>
 
