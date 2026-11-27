@@ -124,11 +124,6 @@
       width: 100%;
     }
 
-    #ohno img {
-      max-height: 100vh;
-      max-width: 100vw;
-    }
-
     .plug { margin-block: 1rem; }
     #gameHelp { margin: auto; width: min(36em, 94vw); max-height: 90vh; }
     #gameHelp::backdrop { background: rgb(15 34 27 / 60%); }
@@ -1267,15 +1262,6 @@ class GameUI
       <button type="button" class="playerDelete">Remove player</button>
       <span class="entryError" role="alert"></span>
     </form>
-  </template>
-
-  <template id="playerInGameRowTmpl">
-    <tr class="playerInGame">
-      <td class="playerName"></td>
-      <td class="playerLow score"></td>
-      <td class="playerBid score"></td>
-      <td class="playerHigh score"></td>
-    </tr>
   </template>
 
   <template id="currentGameTmpl">
