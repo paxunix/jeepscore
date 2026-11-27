@@ -63,8 +63,8 @@ In the center is the current count.  Tapping the up arrow or the count will
 +1 the value.  Tapping the down arrow will -1 the value (just in case you
 have accidentally added more than one).
 
-Over on the right of the count area is a menu that lets you select the
-scoring algorithm.
+Choose the scoring rule in New Game. Spread Split is the default. Starting
+the game locks its rule for play and for the saved result.
 
 Below the count area are some game-management options.  It's okay to start a
 new game while a game is currently going on--you won't lose the existing

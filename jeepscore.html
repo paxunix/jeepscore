@@ -502,12 +502,6 @@ class Game
     }
 
 
-    setScoreAlgorithm(algo)
-    {
-        this.data.scoreAlgorithm = algo;
-    }
-
-
     getScoreAlgorithm()
     {
         return this.data.scoreAlgorithm;
@@ -911,22 +905,6 @@ class GameUI
     }
 
 
-    static setupScoringSelector(container, scoreAlgorithms, game)
-    {
-        let $sel = container.querySelector("select.scoreAlgo");
-        GameUI.replaceChildrenWithElement($sel, null);
-
-        for (let ar of Object.entries(scoreAlgorithms))
-        {
-            let $opt = document.createElement("option");
-            $opt.value = ar[0];
-            $opt.innerText = ar[1];
-            $opt.selected = game.getScoreAlgorithm() === ar[0];
-            $sel.appendChild($opt)
-        }
-    }
-
-
     static counter_click(evt)
     {
         let game = window.gameManager.getCurrentGame();
@@ -957,7 +935,9 @@ class GameUI
 
         GameUI.replaceChildrenWithElement(document.querySelector("#playerEntryContainer"), null);
 
-        let newGame = new Game({players});
+        const selector = document.querySelector("#newGameSlot .scoreAlgo");
+        let newGame = new Game({players, scoreAlgorithm: selector.value});
+        selector.selectedIndex = 0;
         newGame.start();
         window.gameManager.startGame(newGame);
     }
@@ -980,17 +960,6 @@ class GameUI
 
         GameUI.setUiState_allowEnd();
         GameUI.setupPastGamesUi();
-    }
-
-
-    static change_score(evt)
-    {
-        let currentGame = window.gameManager.getCurrentGame();
-        currentGame.setScoreAlgorithm(evt.target.selectedOptions[0].value);
-        GameManager.saveGame(currentGame);
-
-        GameUI.renderGame(currentGame,
-            document.querySelector("#currentGameSlot"));
     }
 
 
@@ -1125,14 +1094,11 @@ class GameUI
         gameContainer.querySelector("#endGame")
             .addEventListener("click", GameUI.end_click);
 
-        gameContainer.querySelector(".scoreAlgo")
-            .addEventListener("change", GameUI.change_score);
-
         GameUI.allowCounterActions(!game.getEndTime(), gameContainer);
         GameUI.updateCounter(gameContainer, game);
         GameUI.renderScoreBoard(gameContainer, game.getScoreData());
         GameUI.updateTimes(gameContainer, game);
-        GameUI.setupScoringSelector(gameContainer, SCORE_ALGORITHMS, game);
+        gameContainer.querySelector(".ruleName").textContent = SCORE_ALGORITHMS[game.getScoreAlgorithm()];
 
         if (game.getEndTime())
             gameContainer.querySelector("#gameContainer")
@@ -1213,6 +1179,10 @@ class GameUI
 
         GameUI.makeLegend("New Game",
             newGameTmpl.querySelector("fieldset"));
+
+        const selector = newGameTmpl.querySelector(".scoreAlgo");
+        for (const [value, label] of Object.entries(SCORE_ALGORITHMS))
+            selector.add(new Option(label, value));
 
         newGameTmpl.querySelector("#addPlayer")
             .addEventListener("click", GameUI.click_addPlayer);
@@ -1454,10 +1424,7 @@ class GameUI
         </div>
         <div class="buttonRow gameControl">
           <button id="endGame">End</button>
-          <label class="scoreMethod">Scoring:&nbsp;
-            <select class="scoreAlgo">
-            </select>
-          </label>
+          <span class="scoreMethod">Scoring: <span class="ruleName"></span></span>
         </div>
       </div>
     </fieldset>
@@ -1503,6 +1470,7 @@ class GameUI
   <template id="newGameTmpl">
     <fieldset id="playerEntryPanel">
         <div>
+          <label>Scoring: <select class="scoreAlgo"></select></label>
           <div id="playerEntryContainer"></div>
           <div class="buttonRow">
             <button id="addPlayer">Add Player</button>
