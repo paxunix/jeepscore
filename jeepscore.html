@@ -529,7 +529,7 @@ class Game
         let bids = this.getPlayers().map(p => p.getBid());
         let min = Math.min(...bids);
         let max = Math.max(...bids);
-        let splitSpread = Math.round((max - min) / this.getNumPlayers());
+        let splitSpread = Math.floor((max - min) / this.getNumPlayers());
 
         for (let p of this.getPlayers())
         {
