@@ -451,8 +451,8 @@ class Game
 
     incCount()
     {
-        if (this.getStartTime() === null)
-            throw new Error("Can't increment count if game hasn't started");
+        if (!this.getStartTime() || this.getEndTime())
+            throw new Error("Count changes require a running game");
 
         ++this.data.count;
     }
@@ -460,8 +460,8 @@ class Game
 
     decCount()
     {
-        if (this.getStartTime() === null)
-            throw new Error("Can't decrement count if game hasn't started");
+        if (!this.getStartTime() || this.getEndTime())
+            throw new Error("Count changes require a running game");
 
         this.data.count = Math.max(0, --this.data.count);
     }
@@ -910,10 +910,7 @@ class GameUI
     {
         let game = window.gameManager.getCurrentGame();
         game.incCount();
-        GameUI.updateCounter(document, game);
-        GameUI.renderScoreBoard(gameContainer, game.getScoreData());
-
-        GameManager.saveGame(game);
+        GameUI.updateGameCount(game);
     }
 
 
@@ -921,10 +918,19 @@ class GameUI
     {
         let game = window.gameManager.getCurrentGame();
         game.decCount();
-        GameUI.updateCounter(document, game);
-        GameUI.renderScoreBoard(gameContainer, game.getScoreData());
+        GameUI.updateGameCount(game);
+    }
 
+
+    static updateGameCount(game)
+    {
+        const panel = document.querySelector("#currentGameSlot");
+        GameUI.updateCounter(panel, game);
+        GameUI.renderScoreBoard(panel, game.getScoreData());
         GameManager.saveGame(game);
+        const label = document.querySelector(".pastGamesList .current .labelText");
+        if (label)
+            label.textContent = GameUI.getGameDisplayString(game);
     }
 
 

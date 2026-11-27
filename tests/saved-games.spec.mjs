@@ -55,3 +55,23 @@ test('deleting another game keeps the current game playable', async ({ page }) =
     await page.locator('.counter').click();
     await expect(page.locator('.counter')).toHaveText('1');
 });
+
+test('count changes update only the active label and stop at End', async ({ page }) => {
+    await startGame(page, 'Alex');
+    await startGame(page, 'Sam');
+    const other = page.locator('.notcurrent input');
+    const label = page.locator('.current .labelText');
+    await other.check();
+    await page.locator('.inccount').click();
+    await expect(label).toContainText('1#');
+    await expect(other).toBeChecked();
+    await expect(page.locator('.notcurrent .labelText')).toContainText('0#');
+    await page.locator('.deccount').click();
+    await page.locator('.deccount').click();
+    await expect(label).toContainText('0#');
+    await expect(other).toBeChecked();
+    await page.getByRole('button', { name: 'End' }).click();
+    await page.locator('.counter').click();
+    await expect(page.locator('.counter')).toHaveText('0');
+    await expect(label).toContainText('0#');
+});
