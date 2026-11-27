@@ -147,3 +147,11 @@ No micropayments.
 There's a link at the bottom of the gameboard to Github, where this project
 is based online.  You can tell me about problems there.  I make no promises
 about fixing anything you don't like about it.
+
+
+Development
+===========
+
+Run `make build` to produce `dist/jeepscore.html`. Open that file directly
+in a browser. The source is already a complete game, so the build copies it
+byte for byte. It requires Make and standard shell tools.
