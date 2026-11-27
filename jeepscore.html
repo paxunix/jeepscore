@@ -1,175 +1,103 @@
+<!doctype html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
   <title>Jeep Score</title>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Sans;
+      max-width: 46rem;
+      margin: auto;
+      padding: clamp(.5rem, 2vw, 1.5rem);
+      font: 1.25rem/1.4 system-ui, sans-serif;
+      color: #172b26;
+      background: #f3f5ee;
+      overflow-wrap: anywhere;
     }
 
-    .playerDelete {
-      color: black;
-      cursor: pointer;
-      font-weight: bold;
+    h1 { font-size: 1.75em; margin: 0 0 .35em; }
+    fieldset, dialog, #offlineDownload {
+      min-inline-size: 0;
+      margin: 0 0 1rem;
+      padding: clamp(.5rem, 2vw, 1rem);
+      border: 1px solid #899a91;
+      border-radius: .65rem;
+      background: #fff;
     }
-
-    .playerBid {
-      width: 7ex;
-    }
-
-    .finishedGame {
-      background-color: lightgrey;
-    }
-
-    button {
-      margin: 0.5em;
-    }
-
-    .countContainer {
-      display: grid;
-      gap: 1rem;
-      margin-block: 1rem;
-    }
-
-    .inccount, .deccount {
-      margin: 0;
-      padding: .7rem 1rem;
+    legend { font-weight: 750; max-width: 100%; }
+    legend button { border: 0; font-size: 1.15em; background: #fff; }
+    button, input, select {
       font: inherit;
-      font-weight: bold;
-      touch-action: manipulation;
+      color: inherit;
+      max-width: 100%;
+      min-width: 0;
     }
-
-    .inccount {
+    button, select, input:not([type=checkbox]) {
+      min-height: max(48px, 2.6rem);
+      padding: .35em .65em;
+      background: #fff;
+      border: 1px solid #667c70;
+      border-radius: .4rem;
+    }
+    button { font-weight: 650; cursor: pointer; touch-action: manipulation; }
+    button:disabled { color: #48544d; background: #e7eae6; cursor: default; }
+    :focus-visible { outline: 3px solid #1759a3; outline-offset: 2px; }
+    a { color: #104e76; }
+    #startGameButton:enabled, .bidButton:enabled, button.inccount {
       background: #154b42;
       color: white;
-      border: 0;
-      border-radius: .6rem;
     }
 
+    .countContainer { display: grid; gap: 1rem; margin-bottom: 1rem; }
+    .inccount { padding: .6rem 1rem; }
     .counter {
       display: block;
-      font-size: clamp(4rem, 14vw, 8rem);
+      font-size: clamp(5rem, 16vw, 8rem);
+      font-weight: 750;
       line-height: 1.1;
-      overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
     }
-
     .deccount { justify-self: start; }
-
-    table.scoreBoard {
+    .finishedGame .inccount { background: #35443c; }
+    .result { font-size: 1.3em; font-weight: bold; }
+    .scoreBoard {
       width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
     }
+    .scoreBoard th, .scoreBoard td { padding: .4em .2em; }
+    .scoreBoard td { border-bottom: 2px solid white; }
+    .scoreBoard .name { width: 42%; font-weight: bold; text-align: left; }
+    .scoreBoard .score { text-align: center; }
+    .scoreBoard .bid { font-size: 1.1em; font-weight: bold; }
+    .rowStatus { display: block; font-size: 1rem; font-weight: 550; }
+    .yellow { background: #ffe8a8; }
+    .win { background: #c4ead2; }
+    .lose { background: #f6d6cb; }
 
-    table.scoreBoard .name {
-      width: 60%;
-    }
-
-    table.scoreBoard td {
-      vertical-align: middle;
-    }
-
-    table.scoreBoard .score {
-      text-align: center;
-    }
-
-    table.scoreBoard .bid {
-      font-size: 1.15rem;
-      font-weight: bold;
-    }
-
-    table.scoreBoard .yellow {
-      background-color: yellow;
-    }
-
-    .rowStatus { display: block; font-weight: normal; }
-
-    table.scoreBoard .win {
-      background-color: limegreen;
-    }
-
-    table.scoreBoard .lose {
-      background-color: salmon;
-    }
-
-    #playerEntryPanel {
+    .buttonRow, .gamemeta, .playerEntry, .isCurrent, .pastGameLabel {
       display: flex;
-      justify-content: space-between;
-    }
-
-    .gamemeta {
-      font-size: 0.8rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .endTime {
-      font-weight: bold;
-    }
-
-    .pastGamesList {
-      font-family: monospace;
-      width: 100%;
-    }
-
-    .pastGameLabel {
-      display: inline;
-      width: 100%;
-    }
-
-    #newGameSlot, #pastGamesSlot {
-      margin-top: 2ex;
-    }
-
-    .playerContainer {
-      width: 100%;
-    }
-
-    .buttonRow {
-      margin-top: 1ex;
-    }
-
-    .gameControl {
-      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      gap: .5rem;
     }
-
-    .scoreMethod {
-      font-size: 0.80rem;
-    }
-
-    #pastGamesPanel {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .pastGameEntry {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.80rem;
-    }
-
-    .pastGameEntry .ended {
-      background-color: lightgrey;
-    }
-
-    .pastGameEntry .rowColor {
-      width: 100%;
-    }
-
-    .pastGameEntry .current span.arrow {
-      visibility: visible;
-    }
-
-    .pastGameEntry .notcurrent span.arrow {
-      visibility: hidden;
-    }
-
-    .pastGameEntry .edit {
-      margin-left: 1em;
-    }
+    .buttonRow, .helpButton { margin-block: .6rem; }
+    .gamemeta, .gameControl { justify-content: space-between; }
+    .gamemeta { margin-top: 1em; }
+    .timeTable, .scoreMethod { font-size: 1.125rem; }
+    .playerEntry, .pastGameEntry { padding-block: .7rem; border-bottom: 1px solid #b6c2bb; }
+    .playerName { flex: 1 1 10em; }
+    .playerBid { width: 6em; }
+    .entryError:not(:empty), #storageMessage { color: #85250f; font-weight: bold; }
+    .entryError:not(:empty) { flex-basis: 100%; }
+    .pastGameLabel { flex: 1 1 11em; flex-wrap: nowrap; min-height: 48px; min-width: 0; }
+    .pastGameLabel input { width: 1.3em; height: 1.3em; flex: none; }
+    .pastGameEntry .notcurrent .arrow { display: none; }
+    .ended { background: #eceeea; }
 
     #ohno {
       background-color: white;
@@ -186,26 +114,9 @@
       max-width: 100vw;
     }
 
-    .plug {
-      font-size: 0.7rem;
-      padding-top: 1ex;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .projectlink :link {
-      color: #b9b9b9;
-      text-decoration: none;
-    }
-
-    .projectlink :visited {
-      color: #b9b9b9;
-      text-decoration: none;
-    }
-
-    #gameHelp {
-      max-width: min(36em, 85vw);
-    }
+    .plug { margin-block: 1rem; }
+    #gameHelp { margin: auto; width: min(36em, 94vw); max-height: 90vh; }
+    #gameHelp::backdrop { background: rgb(15 34 27 / 60%); }
   </style>
 
 
@@ -1081,7 +992,7 @@ class GameUI
         let gameContainer = GameUI
             .cloneFromTemplate(document, "#currentGameTmpl");
 
-        GameUI.makeLegend("Game On!",
+        GameUI.makeLegend(game.getEndTime() ? "Finished game" : "Game on",
             gameContainer.querySelector("fieldset"));
 
         gameContainer.querySelector("#endGame")
@@ -1332,6 +1243,7 @@ class GameUI
         if ($fieldSetContent)
         {
             $fieldSetContent.hidden = !$fieldSetContent.hidden;
+            evt.currentTarget.setAttribute("aria-expanded", String(!$fieldSetContent.hidden));
         }
     }
 
@@ -1339,8 +1251,12 @@ class GameUI
     static makeLegend(text, $fieldset)
     {
         let $legend = document.createElement("legend");
-        $legend.innerText = text;
-        $legend.addEventListener("click", GameUI.click_toggleFieldsetContent);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.setAttribute("aria-expanded", "true");
+        button.addEventListener("click", GameUI.click_toggleFieldsetContent);
+        $legend.appendChild(button);
 
         let $currentLegend = $fieldset.querySelector("legend");
         if ($currentLegend)
@@ -1380,10 +1296,10 @@ class GameUI
 <body>
   <template id="playerEntryTmpl">
     <form class="playerEntry" novalidate>
-      <button type="button" class="playerDelete">Remove player</button>
       <input class="playerName" type="text" size="15" placeholder="Player name" minlength="1" maxlength="15" required></input>
       <input class="playerBid" type="text" placeholder="Bid" inputmode="numeric" required>
       <button class="bidButton" type="submit">Bid!</button>
+      <button type="button" class="playerDelete">Remove player</button>
       <span class="entryError" role="alert"></span>
     </form>
   </template>
@@ -1407,6 +1323,10 @@ class GameUI
           </button>
           <button type="button" class="deccount">−1 sighting</button>
         </div>
+        <hr/>
+        <p class="result" hidden></p>
+        <table class="scoreBoard">
+        </table>
         <div class="gamemeta">
           <div class="timeTable">
             <div class="startTime">
@@ -1421,10 +1341,6 @@ class GameUI
           </div>
           <div><button type="button" class="helpButton">Help</button></div>
         </div>
-        <hr/>
-        <p class="result" hidden></p>
-        <table class="scoreBoard">
-        </table>
         <div class="buttonRow gameControl">
           <button id="endGame">End</button>
           <span class="scoreMethod">Scoring: <span class="ruleName"></span></span>
@@ -1490,12 +1406,13 @@ class GameUI
     </div>
   </template>
 
-  <div class="game">
+  <h1>Jeep Score</h1>
+  <main class="game">
     <p id="storageMessage" role="alert" hidden></p>
     <div id="currentGameSlot"></div>
     <div id="newGameSlot"></div>
     <div id="pastGamesSlot"></div>
-  </div>
+  </main>
 
   <dialog id="gameHelp" aria-labelledby="helpTitle">
     <h2 id="helpTitle">How to play</h2>
@@ -1535,3 +1452,4 @@ document.querySelector("#offlineDownload").hidden = !["http:", "https:"].include
 GameUI.start();
 </script>
 </body>
+</html>
