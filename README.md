@@ -59,8 +59,8 @@ not yet reached that player's minimum.  Green means the count is within that
 player's bid range.  Red means the count has exceeded that player's maximum.
 When the game ends, the board lists all winners or shows “No winning bid.”
 
-In the center is the current count.  Tapping the up arrow or the count will
-+1 the value.  Tapping the down arrow will -1 the value (just in case you
+The large button shows the current count. Tapping +1 sighting or the count will
++1 the value.  Tapping −1 sighting will -1 the value (just in case you
 have accidentally added more than one).
 
 Choose the scoring rule in New Game. Spread Split is the default. Starting
@@ -82,7 +82,7 @@ no longer the active game--you can always load it back in.
 
 By default, the game is named based on the date and time it was started.
 The row prefixed with an arrow (➔) indicates the current (visible) game.
-The pencil icon will let you rename the game.  Along with the game name, the
+The Rename button will let you rename the game.  Along with the game name, the
 number of players in the game is shown, together with that game's current
 count.
 

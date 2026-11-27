@@ -26,29 +26,36 @@
       margin: 0.5em;
     }
 
-    .countContainer div {
-      font-size: 600%;
-      max-width: 88vw;
-      overflow-x: hidden;
-      text-align: center;
-      cursor: default;
+    .countContainer {
+      display: grid;
+      gap: 1rem;
+      margin-block: 1rem;
     }
 
-    .deccount {
-      font-size: 300%;
+    .inccount, .deccount {
+      margin: 0;
+      padding: .7rem 1rem;
+      font: inherit;
       font-weight: bold;
-      margin-top: -0.4ex;
+      touch-action: manipulation;
     }
 
     .inccount {
-      font-size: 300%;
-      font-weight: bold;
+      background: #154b42;
+      color: white;
+      border: 0;
+      border-radius: .6rem;
     }
 
     .counter {
-      font-size: 600%;
-      font-weight: bold;
+      display: block;
+      font-size: clamp(4rem, 14vw, 8rem);
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
     }
+
+    .deccount { justify-self: start; }
 
     table.scoreBoard {
       width: 100%;
@@ -1016,17 +1023,19 @@ class GameUI
 
     static allowCounterActions(enable, gameContainer)
     {
-        gameContainer.querySelector(".counter")[
-            enable ? "addEventListener" : "removeEventListener"]
-                ("click", GameUI.counter_click);
-
-        gameContainer.querySelector(".inccount")[
-            enable ? "addEventListener" : "removeEventListener"]
-                ("click", GameUI.counter_click);
-
-        gameContainer.querySelector(".deccount")[
-            enable ? "addEventListener" : "removeEventListener"]
-                ("click", GameUI.dec_click);
+        const add = gameContainer.querySelector(".inccount");
+        const subtract = gameContainer.querySelector(".deccount");
+        add.disabled = subtract.disabled = !enable;
+        if (enable)
+        {
+            add.addEventListener("click", GameUI.counter_click);
+            subtract.addEventListener("click", GameUI.dec_click);
+        }
+        else
+        {
+            add.querySelector(".countAction").textContent = "Final count";
+            subtract.hidden = true;
+        }
     }
 
 
@@ -1361,7 +1370,7 @@ class GameUI
 <body>
   <template id="playerEntryTmpl">
     <form class="playerEntry" novalidate>
-      <span class="playerDelete">Ⓧ</span>
+      <button type="button" class="playerDelete">Remove player</button>
       <input class="playerName" type="text" size="15" placeholder="Player name" minlength="1" maxlength="15" required></input>
       <input class="playerBid" type="text" placeholder="Bid" inputmode="numeric" required>
       <button class="bidButton" type="submit">Bid!</button>
@@ -1381,6 +1390,13 @@ class GameUI
   <template id="currentGameTmpl">
     <fieldset id="gamePanel">
       <div id="gameContainer">
+        <div class="countContainer">
+          <button type="button" class="inccount">
+            <span class="counter"></span>
+            <span class="countAction">+1 sighting</span>
+          </button>
+          <button type="button" class="deccount">−1 sighting</button>
+        </div>
         <div class="gamemeta">
           <div class="timeTable">
             <div class="startTime">
@@ -1399,11 +1415,6 @@ class GameUI
         <p class="result" hidden></p>
         <table class="scoreBoard">
         </table>
-        <div class="countContainer">
-          <div class="inccount">▲</div>
-          <div class="counter"></div>
-          <div class="deccount">▼</div>
-        </div>
         <div class="buttonRow gameControl">
           <button id="endGame">End</button>
           <span class="scoreMethod">Scoring: <span class="ruleName"></span></span>
@@ -1436,12 +1447,7 @@ class GameUI
             <input type="checkbox"></input>
             <span class="labelText"></span>
           </label>
-          <span class="edit">
-            <svg xmlns="http://www.w3.org/2000/svg" height="16" viewBox="0 0 24 24" width="16">
-              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-              <path d="M0 0h24v24H0z" fill="none"/>
-            </svg>
-          </span>
+          <button type="button" class="edit">Rename</button>
         </div>
       </div>
     </div>
@@ -1487,7 +1493,7 @@ class GameUI
       Choose a scoring rule in New Game. Each player taps Add Player, enters a name
       and a whole-number bid, then taps Bid! to hide it. Tap Start to lock the rule
       and reveal the bids.</p>
-    <p>Tap the count or the up arrow once per sighting. Use the down arrow to correct
+    <p>Tap the count or +1 sighting once per sighting. Use −1 sighting to correct
       a mistake. Tap End to finish and see who won.</p>
     <p><strong>Spread Split.</strong> Subtract the lowest bid from the highest,
       divide by the number of players, and round down. Each player wins if the

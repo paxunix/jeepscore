@@ -71,7 +71,7 @@ test('count changes update only the active label and stop at End', async ({ page
     await expect(label).toContainText('0#');
     await expect(other).toBeChecked();
     await page.getByRole('button', { name: 'End' }).click();
-    await page.locator('.counter').click();
+    await expect(page.locator('.inccount')).toBeDisabled();
     await expect(page.locator('.counter')).toHaveText('0');
     await expect(label).toContainText('0#');
 });
