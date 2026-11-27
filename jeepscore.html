@@ -139,8 +139,6 @@ class GameManager
     constructor()
     {
         this._init();
-
-        return this;
     }
 
     _init()
@@ -272,8 +270,6 @@ class Player
             bid: Math.round(fromObj.bid),
             id: (fromObj.id ?? Math.round(Math.random() * 10000000)) + "",
         }
-
-        return this;
     }
 
 
@@ -332,8 +328,6 @@ class Game
             count: fromObj.count ?? 0,
             scoreAlgorithm: fromObj.scoreAlgorithm ?? "SPREAD_SPLIT"
         };
-
-        return this;
     }
 
 
