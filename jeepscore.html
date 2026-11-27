@@ -952,13 +952,7 @@ class GameUI
 
         window.gameManager.endGame();
 
-        GameUI.updateTimes(document.querySelector(".gamemeta"), currentGame);
-
-        let gameContainer = document.querySelector("#gameContainer");
-        GameUI.allowCounterActions(false, gameContainer);
-        gameContainer.classList.add("finishedGame");
-
-        GameUI.setUiState_allowEnd();
+        GameUI.renderGame(currentGame, document.querySelector("#currentGameSlot"));
         GameUI.setupPastGamesUi();
     }
 
@@ -1096,13 +1090,22 @@ class GameUI
 
         GameUI.allowCounterActions(!game.getEndTime(), gameContainer);
         GameUI.updateCounter(gameContainer, game);
-        GameUI.renderScoreBoard(gameContainer, game.getScoreData());
+        const scores = game.getScoreData();
+        GameUI.renderScoreBoard(gameContainer, scores);
         GameUI.updateTimes(gameContainer, game);
         gameContainer.querySelector(".ruleName").textContent = SCORE_ALGORITHMS[game.getScoreAlgorithm()];
 
         if (game.getEndTime())
+        {
+            const winners = Object.values(scores.data).filter(row => row.isWin).map(row => row.name);
+            const result = gameContainer.querySelector(".result");
+            result.textContent = winners.length
+                ? "Winner" + (winners.length === 1 ? ": " : "s: ") + winners.join(", ")
+                : "No winning bid";
+            result.hidden = false;
             gameContainer.querySelector("#gameContainer")
                 .classList.add("finishedGame");
+        }
 
         GameUI.replaceChildrenWithElement($target, gameContainer);
 
@@ -1415,6 +1418,7 @@ class GameUI
           </div>
         </div>
         <hr/>
+        <p class="result" hidden></p>
         <table class="scoreBoard">
         </table>
         <div class="countContainer">

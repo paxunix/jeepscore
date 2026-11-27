@@ -21,6 +21,7 @@ test('Start locks the rule for play, reload, and the finished game', async ({ pa
     await expect(current.locator('.ruleName')).toHaveText('Price Is Right');
     page.on('dialog', dialog => dialog.accept());
     await current.getByRole('button', { name: 'End' }).click();
+    await expect(current.locator(".result")).toHaveText("Winner: Alex");
     await page.reload();
     await expect(current.getByRole('button', { name: 'End' })).toBeDisabled();
     await expect(current.getByRole('combobox')).toHaveCount(0);
@@ -61,4 +62,21 @@ test('Spread Split includes the upper endpoint and clamps the lower bound to zer
     const rows = page.locator('.scoreBoard .win');
     await expect(rows).toHaveCount(2);
     await expect(rows.first().getByRole('cell')).toHaveText(['Alex', '0', '0', '4']);
+});
+
+for (const rule of ['SPREAD_SPLIT', 'PRICE_IS_RIGHT']) {
+    test(rule + ' names all winners when equal bids are exact', async ({ page }) => {
+        await openFinishedGame(page, rule, [5, 5], 5);
+        await expect(page.locator('.result')).toHaveText('Winners: Alex, Sam');
+    });
+
+    test(rule + ' reports no winning bid below equal bids', async ({ page }) => {
+        await openFinishedGame(page, rule, [5, 5], 4);
+        await expect(page.locator('.result')).toHaveText('No winning bid');
+    });
+}
+
+test('Price Is Right awards only the highest eligible bids', async ({ page }) => {
+    await openFinishedGame(page, 'PRICE_IS_RIGHT', [1, 5, 5, 9], 7);
+    await expect(page.locator('.result')).toHaveText('Winners: Sam, Jo');
 });

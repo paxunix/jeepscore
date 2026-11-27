@@ -54,10 +54,10 @@ to reveal the bids. Remove any unused player row before starting.
 Once the game is started it's active until you tap End.  If you've ended a
 game you cannot restart it.
 
-The rows with each player name are highlighted:  yellow means the count has
+With Spread Split, the rows with each player name are highlighted:  yellow means the count has
 not yet reached that player's minimum.  Green means the count is within that
 player's bid range.  Red means the count has exceeded that player's maximum.
-If you're in green when the game is ended, you win.
+When the game ends, the board lists all winners or shows “No winning bid.”
 
 In the center is the current count.  Tapping the up arrow or the count will
 +1 the value.  Tapping the down arrow will -1 the value (just in case you
@@ -114,7 +114,8 @@ If the count is within the player's range, that player is a winner.
 **Price Is Right**
 
 Like in the game show, the winner is the player whose bid is closest
-to the count without going over.
+to the count without going over. Players tied for the best eligible bid
+share the win. If all bids exceed the count, everyone loses.
 
 
 A Few Other Details
