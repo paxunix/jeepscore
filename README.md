@@ -155,3 +155,8 @@ Development
 Run `make build` to produce `dist/jeepscore.html`. Open that file directly
 in a browser. The source is already a complete game, so the build copies it
 byte for byte. It requires Make and standard shell tools.
+
+For browser tests, install Node.js and npm. Run `npm ci` and
+`npx playwright install chromium --only-shell` once after checkout.
+Run `make test` to build the HTML and test the local file in headless
+Chromium. The test tools are development dependencies.
