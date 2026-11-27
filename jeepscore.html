@@ -712,6 +712,8 @@ function getPrettyElapsedTime(elapsedSeconds, ...units)
 
 class GameUI
 {
+    static confirmedPlayers = new WeakMap();
+
     static start()
     {
         window.gameManager = new GameManager();
@@ -767,17 +769,8 @@ class GameUI
         playerEntryDiv.querySelector(".playerDelete")
             .addEventListener("click", GameUI.click_deletePlayer);
 
-        playerEntryDiv.querySelector(".bidButton")
-            .addEventListener("click", GameUI.click_bid);
-
-        playerEntryDiv.querySelector(".playerName")
-            .addEventListener("change", evt => {
-                    let entryEl = evt.target.closest(".playerEntry");
-                    GameUI.delaySetFocus(entryEl.querySelector(".playerBid"));
-                });
-
-        playerEntryDiv.querySelector(".playerBid")
-            .addEventListener("change", GameUI.click_bid);
+        playerEntryDiv.querySelector(".playerEntry")
+            .addEventListener("submit", GameUI.confirmBid);
 
         let playerEntryContainer =
             document.querySelector("#playerEntryContainer");
@@ -799,30 +792,37 @@ class GameUI
     }
 
 
-    static click_bid(evt)
+    static confirmBid(evt)
     {
-        let entryEl = evt.target.closest(".playerEntry");
+        evt.preventDefault();
+        const entry = evt.currentTarget;
+        const nameEl = entry.querySelector(".playerName");
+        const bidEl = entry.querySelector(".playerBid");
+        const name = nameEl.value.trim();
+        const bid = Number(bidEl.value);
+        const error = entry.querySelector(".entryError");
 
-        let bidEl = entryEl.querySelector(".playerBid");
-        let nameEl = entryEl.querySelector(".playerName");
-
-        if (nameEl.value.trim() === "" ||
-            bidEl.value.trim() === "" ||
-            parseInt(bidEl.value, 10) < 0)
+        if (!name)
         {
-            GameUI.flashError();
-            return false;
+            error.textContent = "Enter a player name.";
+            nameEl.focus();
+            return;
+        }
+        if (!/^\d+$/.test(bidEl.value) || !Number.isSafeInteger(bid))
+        {
+            error.textContent = "Enter a whole-number bid of zero or more, using digits only.";
+            bidEl.focus();
+            return;
         }
 
-        // Disable player changes now that name and bid have been entered
+        GameUI.confirmedPlayers.set(entry, new Player({name, bid}));
+        error.textContent = "";
+        nameEl.value = name;
         nameEl.disabled = true;
-        entryEl.querySelector(".bidButton").disabled = true;
-
-        bidEl.disabled = true;
-
-        // Pad and hide the player's bid
+        entry.querySelector(".bidButton").disabled = true;
         bidEl.type = "password";
-        bidEl.value = bidEl.value.padEnd(7, " ");
+        bidEl.value = "*******";
+        bidEl.disabled = true;
 
         evt.target.closest("#playerEntryPanel")
             .querySelector("#addPlayer").focus();
@@ -1144,13 +1144,11 @@ class GameUI
     static getEnteredPlayers()
     {
         let players = [];
-        for (let entry of document.querySelectorAll(".playerEntry"))
+        for (const entry of document.querySelectorAll(".playerEntry"))
         {
-            let name = entry.querySelector(".playerName").value.trim();
-            let bid = parseInt(entry.querySelector(".playerBid").value.trim(), 10);
-
-            if (name !== "" && bid >= 0)
-                players.push(new Player({name, bid}));
+            const player = GameUI.confirmedPlayers.get(entry);
+            if (player)
+                players.push(player);
         }
 
         return players;
@@ -1411,12 +1409,13 @@ class GameUI
 
 <body>
   <template id="playerEntryTmpl">
-    <div class="playerEntry">
+    <form class="playerEntry" novalidate>
       <span class="playerDelete">Ⓧ</span>
       <input class="playerName" type="text" size="15" placeholder="Player name" minlength="1" maxlength="15" required></input>
-      <input class="playerBid" type="number" size="4" placeholder="Bid" minlength="1" maxlength="4" inputmode="numeric" required></input>
-      <button class="bidButton">Bid!</button>
-    </div>
+      <input class="playerBid" type="text" placeholder="Bid" inputmode="numeric" required>
+      <button class="bidButton" type="submit">Bid!</button>
+      <span class="entryError" role="alert"></span>
+    </form>
   </template>
 
   <template id="playerInGameRowTmpl">
