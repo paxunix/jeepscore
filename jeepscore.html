@@ -134,6 +134,22 @@
 const STORAGE_KEY_CURRENT = "jeepscore-CurrentGames";
 const MAX_SAVE_GAME_COUNT = 50;
 
+function isSavedGameCollection(saved)
+{
+    if (!saved || typeof saved !== "object" || Array.isArray(saved))
+        return false;
+
+    return Object.values(saved).every(record => {
+        const game = record?.data ?? record;
+        return Array.isArray(game?.players) &&
+            Number.isFinite(Date.parse(game.startTime)) &&
+            (!game.endTime || Number.isFinite(Date.parse(game.endTime))) &&
+            game.players.every(player =>
+                typeof (player?.data ?? player)?.name === "string");
+    });
+}
+
+
 class GameManager
 {
     constructor()
@@ -178,21 +194,8 @@ class GameManager
         try
         {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CURRENT) ?? "{}");
-            if (!saved || typeof saved !== "object" || Array.isArray(saved))
+            if (!isSavedGameCollection(saved))
                 throw new Error("Invalid saved game collection");
-
-            for (const record of Object.values(saved))
-            {
-                const game = record?.data ?? record;
-                if (!Array.isArray(game?.players) || !Number.isFinite(Date.parse(game.startTime)) ||
-                    (game.endTime && !Number.isFinite(Date.parse(game.endTime))))
-                    throw new Error("Invalid saved game");
-                for (const player of game.players)
-                {
-                    if (typeof (player?.data ?? player)?.name !== "string")
-                        throw new Error("Invalid saved player");
-                }
-            }
             return saved;
         }
         catch
