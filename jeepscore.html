@@ -62,8 +62,19 @@
       font-variant-numeric: tabular-nums;
     }
     .countAction { display: block; }
-    .inccount:enabled .countAction, .deccount { font-size: 2rem; line-height: 1; }
-    .deccount { justify-self: center; min-width: 4rem; }
+    .inccount:enabled .countAction, .deccount {
+      width: 4rem;
+      min-height: max(48px, 2.6rem);
+      margin-inline: auto;
+      padding: .35em 0;
+      font-size: 2rem;
+      line-height: 1;
+      color: #172b26;
+      background: white;
+      border: 1px solid #667c70;
+      border-radius: .4rem;
+    }
+    .inccount:enabled .countAction { margin-bottom: .35rem; }
     .finishedGame .inccount { background: #35443c; }
     .result { font-size: 1.3em; font-weight: bold; }
     .scoreBoard {

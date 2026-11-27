@@ -38,6 +38,9 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 800, height: 360 }
             expect(plusBox.y + plusBox.height).toBeLessThanOrEqual(countBox.y);
             const addBox = await add.boundingBox();
             const subtractBox = await subtract.boundingBox();
+            expect(plusBox.width).toBeCloseTo(subtractBox.width, 0);
+            expect(plusBox.height).toBeCloseTo(subtractBox.height, 0);
+            expect(plusBox.x).toBeCloseTo(subtractBox.x, 0);
             expect(addBox.height).toBeGreaterThanOrEqual(48);
             expect(subtractBox.height).toBeGreaterThanOrEqual(48);
             expect(subtractBox.y - addBox.y - addBox.height).toBeGreaterThanOrEqual(12);
