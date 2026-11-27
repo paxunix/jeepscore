@@ -54,7 +54,7 @@ test('download the original game and finish a trip offline', async ({ page, cont
     await reopened.reload();
     await expect(reopened.locator('.counter')).toHaveText('2');
     await expect(reopened.locator('.result')).toHaveText('Winner: Sam');
-    await reopened.locator('#currentGameSlot').getByRole('button', { name: 'Help' }).click();
+    await reopened.getByRole('button', { name: 'Help' }).click();
     const help = reopened.getByRole('dialog', { name: 'How to play' });
     await expect(help).toContainText('Spread Split');
     await expect(help).toContainText('Price Is Right');

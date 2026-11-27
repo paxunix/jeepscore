@@ -33,12 +33,13 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 800, height: 360 }
             const rule = await page.locator('.scoreBoard + .scoreMethod').boundingBox();
             expect(rule.x).toBeCloseTo(table.x, 0);
             expect(rule.y).toBeGreaterThanOrEqual(table.y + table.height);
-            for (const row of await page.locator('.buttonRow').all()) {
-                const footer = await row.boundingBox();
-                const help = await row.getByRole('button', { name: 'Help' }).boundingBox();
-                expect(help.x + help.width).toBeCloseTo(footer.x + footer.width, 0);
-                expect(help.y + help.height).toBeCloseTo(footer.y + footer.height, 0);
-            }
+            const help = page.getByRole('button', { name: 'Help' });
+            await expect(help).toHaveCount(1);
+            const helpBox = await help.boundingBox();
+            const headerBox = await page.getByRole('banner').boundingBox();
+            expect(helpBox.x + helpBox.width).toBeCloseTo(headerBox.x + headerBox.width, 0);
+            expect(helpBox.y + helpBox.height).toBeLessThanOrEqual(headerBox.y + headerBox.height);
+            expect(helpBox.height).toBeGreaterThanOrEqual(48);
             const add = page.getByRole('button', { name: /Increase count/ });
             const subtract = page.getByRole('button', { name: 'Decrease count' });
             const plus = add.getByText('+', { exact: true });

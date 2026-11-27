@@ -19,7 +19,8 @@
       overflow-wrap: anywhere;
     }
 
-    h1 { font-size: 1.75em; margin: 0 0 .35em; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+    h1 { font-size: 1.75em; margin: 0; }
     fieldset, dialog, #offlineDownload {
       min-inline-size: 0;
       margin: 0 0 1rem;
@@ -98,7 +99,7 @@
       gap: .5rem;
     }
     .buttonRow { margin-block: .6rem; }
-    .helpButton { margin-inline-start: auto; }
+    #helpButton { flex: none; font-size: 1rem; }
     .gamemeta { margin-top: 1em; }
     .timeTable, .scoreMethod { font-size: 1.125rem; }
     .scoreMethod { margin-top: .25rem; text-align: left; }
@@ -632,9 +633,8 @@ class GameUI
 
         window.addEventListener("popstate", GameUI.setupCurrentGameUi);
         GameUI.allowBodyClick();
-        document.querySelector(".game").addEventListener("click", evt => {
-            if (evt.target.closest(".helpButton"))
-                document.querySelector("#gameHelp").showModal();
+        document.querySelector("#helpButton").addEventListener("click", () => {
+            document.querySelector("#gameHelp").showModal();
         });
 
         // To try and prevent reloading the page on mobile because your
@@ -1353,7 +1353,6 @@ class GameUI
         </div>
         <div class="buttonRow">
           <button id="endGame">End</button>
-          <button type="button" class="helpButton">Help</button>
         </div>
       </div>
     </fieldset>
@@ -1368,7 +1367,6 @@ class GameUI
           <button id="loadGameButton">Load</button>
           <button id="deleteGameButton">Delete</button>
           <button id="deleteAllGamesButton">Delete All</button>
-          <button type="button" class="helpButton">Help</button>
         </div>
       </div>
     </fieldset>
@@ -1397,7 +1395,6 @@ class GameUI
           <div class="buttonRow">
             <button id="addPlayer">Add Player</button>
             <button id="startGameButton">Start</button>
-            <button type="button" class="helpButton">Help</button>
           </div>
         </div>
     </fieldset>
@@ -1416,7 +1413,10 @@ class GameUI
     </div>
   </template>
 
-  <h1>Jeep Score</h1>
+  <header>
+    <h1>Jeep Score</h1>
+    <button type="button" id="helpButton" aria-haspopup="dialog">Help</button>
+  </header>
   <main class="game">
     <p id="storageMessage" role="alert" hidden></p>
     <div id="currentGameSlot"></div>
