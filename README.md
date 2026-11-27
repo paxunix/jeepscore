@@ -59,9 +59,8 @@ not yet reached that player's minimum.  Green means the count is within that
 player's bid range.  Red means the count has exceeded that player's maximum.
 When the game ends, the board lists all winners or shows “No winning bid.”
 
-The large button shows the current count. Tapping +1 sighting or the count will
-+1 the value.  Tapping −1 sighting will -1 the value (just in case you
-have accidentally added more than one).
+Tap + above the count, or the count itself, to add one. Tap − below the
+count to subtract one.
 
 Choose the scoring rule in New Game. Spread Split is the default. Starting
 the game locks its rule for play and for the saved result.

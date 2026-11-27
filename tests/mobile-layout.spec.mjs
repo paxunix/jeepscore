@@ -29,14 +29,23 @@ for (const viewport of [{ width: 360, height: 800 }, { width: 800, height: 360 }
             await page.getByRole('button', { name: 'Rename' }).tap();
             await expect(page.locator('.labelText')).toContainText(title);
             await checkPageWidth(page);
-            const add = page.getByRole('button', { name: /\+1 sighting/ });
-            const subtract = page.getByRole('button', { name: '−1 sighting' });
+            const add = page.getByRole('button', { name: /Increase count/ });
+            const subtract = page.getByRole('button', { name: 'Decrease count' });
+            const plus = add.getByText('+', { exact: true });
+            await expect(subtract).toHaveText('−');
+            const plusBox = await plus.boundingBox();
+            const countBox = await page.locator('.counter').boundingBox();
+            expect(plusBox.y + plusBox.height).toBeLessThanOrEqual(countBox.y);
             const addBox = await add.boundingBox();
             const subtractBox = await subtract.boundingBox();
             expect(addBox.height).toBeGreaterThanOrEqual(48);
             expect(subtractBox.height).toBeGreaterThanOrEqual(48);
             expect(subtractBox.y - addBox.y - addBox.height).toBeGreaterThanOrEqual(12);
             await page.locator('.counter').tap();
+            await expect(page.locator('.counter')).toHaveText('1');
+            await plus.tap();
+            await expect(page.locator('.counter')).toHaveText('2');
+            await subtract.tap();
             await expect(page.locator('.counter')).toHaveText('1');
             await expect(page.locator('.rowStatus')).toHaveCount(3);
 

@@ -61,7 +61,9 @@
       line-height: 1.1;
       font-variant-numeric: tabular-nums;
     }
-    .deccount { justify-self: start; }
+    .countAction { display: block; }
+    .inccount:enabled .countAction, .deccount { font-size: 2rem; line-height: 1; }
+    .deccount { justify-self: center; min-width: 4rem; }
     .finishedGame .inccount { background: #35443c; }
     .result { font-size: 1.3em; font-weight: bold; }
     .scoreBoard {
@@ -734,6 +736,8 @@ class GameUI
     {
         let counter = gameContainer.querySelector(".counter");
         counter.innerText = game.getCount();
+        const label = game.getEndTime() ? "Final count" : "Increase count";
+        counter.parentElement.setAttribute("aria-label", label + ", " + game.getCount());
     }
 
 
@@ -1318,10 +1322,10 @@ class GameUI
       <div id="gameContainer">
         <div class="countContainer">
           <button type="button" class="inccount">
+            <span class="countAction">+</span>
             <span class="counter"></span>
-            <span class="countAction">+1 sighting</span>
           </button>
-          <button type="button" class="deccount">−1 sighting</button>
+          <button type="button" class="deccount" aria-label="Decrease count">−</button>
         </div>
         <hr/>
         <p class="result" hidden></p>
@@ -1420,7 +1424,7 @@ class GameUI
       Choose a scoring rule in New Game. Each player taps Add Player, enters a name
       and a whole-number bid, then taps Bid! to hide it. Tap Start to lock the rule
       and reveal the bids.</p>
-    <p>Tap the count or +1 sighting once per sighting. Use −1 sighting to correct
+    <p>Tap + or the count to add one. Use − to correct
       a mistake. Tap End to finish and see who won.</p>
     <p><strong>Spread Split.</strong> Subtract the lowest bid from the highest,
       divide by the number of players, and round down. Each player wins if the
