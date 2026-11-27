@@ -61,9 +61,11 @@ test('count changes update only the active label and stop at End', async ({ page
     await startGame(page, 'Sam');
     const other = page.locator('.notcurrent input');
     const label = page.locator('.current .labelText');
+    await expect(label).toHaveCSS('white-space', 'pre-line');
+    expect(await label.innerText()).toMatch(/\n1P 0#$/);
     await other.check();
     await page.locator('.inccount').click();
-    await expect(label).toContainText('1#');
+    expect(await label.innerText()).toMatch(/\n1P 1#$/);
     await expect(other).toBeChecked();
     await expect(page.locator('.notcurrent .labelText')).toContainText('0#');
     await page.locator('.deccount').click();

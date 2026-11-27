@@ -110,6 +110,7 @@
     .entryError:not(:empty) { flex-basis: 100%; }
     .pastGameLabel { flex: 1 1 11em; flex-wrap: nowrap; min-height: 48px; min-width: 0; }
     .pastGameLabel input { width: 1.3em; height: 1.3em; flex: none; }
+    .labelText { white-space: pre-line; }
     .pastGameEntry .notcurrent .arrow { display: none; }
     .ended { background: #eceeea; }
 
@@ -1180,7 +1181,7 @@ class GameUI
 
     static getGameDisplayString(game)
     {
-        return `${GameUI.getGameTitle(game)} ${game.getNumPlayers()}P ${game.getCount()}#`;
+        return `${GameUI.getGameTitle(game)}\n${game.getNumPlayers()}P ${game.getCount()}#`;
     }
 
 
@@ -1209,7 +1210,7 @@ class GameUI
                 let $input = pastGameTmpl.querySelector("input");
                 let $label = pastGameTmpl.querySelector(".pastGameLabel");
                 let $text = pastGameTmpl.querySelector(".labelText");
-                $text.innerText = GameUI.getGameDisplayString(game);
+                $text.textContent = GameUI.getGameDisplayString(game);
                 $input.value = game.getId();
 
                 if (game.getEndTime() !== null)
