@@ -242,19 +242,17 @@ class GameManager
     }
 
 
-    startGame(game)
+    selectGame(game)
     {
         this.setGame(game);
-        GameManager.saveGame(this.game);
+        const slot = document.querySelector("#currentGameSlot");
+        if (game)
+            GameUI.renderGame(game, slot);
+        else
+            slot.replaceChildren();
 
-        GameUI.renderGame(this.game,
-            document.querySelector("#currentGameSlot"));
-
-        GameUI.setUiState_allowStart();
-        GameUI.setUiState_allowEnd();
-        GameUI.allowBodyClick(true);
         GameUI.setupPastGamesUi();
-        GameUI.updateUrl(this.getCurrentGame());
+        GameUI.updateUrl(game);
     }
 
 
@@ -281,7 +279,7 @@ class GameManager
         if (gameId)
         {
             let savedData = GameManager._getRawSavedGamesData();
-            if (savedData[gameId])
+            if (Object.hasOwn(savedData, gameId))
                 return new Game(savedData[gameId]);
         }
 
@@ -713,20 +711,8 @@ class GameUI
     {
         window.gameManager = new GameManager();
 
-        window.addEventListener("popstate", evt => {
-                let gameId = GameUI.getGameIdFromUrl(window.location.href);
-                if (gameId)
-                {
-                    let rawGameData = GameManager.getSavedGameRawData(gameId);
-                    if (rawGameData)
-                    {
-                        window.gameManager.startGame(new Game(rawGameData));
-                        return;
-                    }
-                }
-
-                GameUI.updateUrl(null);
-            });
+        window.addEventListener("popstate", GameUI.setupCurrentGameUi);
+        GameUI.allowBodyClick();
 
         // To try and prevent reloading the page on mobile because your
         // browser has been swapped out and tries to reload the page upon
@@ -746,7 +732,6 @@ class GameUI
 
         GameUI.setupNewGameUi();
         GameUI.setupCurrentGameUi();
-        GameUI.setupPastGamesUi();
     }
 
 
@@ -946,7 +931,9 @@ class GameUI
         let newGame = new Game({players, scoreAlgorithm: selector.value});
         selector.selectedIndex = 0;
         newGame.start();
-        window.gameManager.startGame(newGame);
+        GameManager.saveGame(newGame);
+        window.gameManager.selectGame(newGame);
+        GameUI.setUiState_allowStart();
     }
 
 
@@ -991,7 +978,7 @@ class GameUI
         let gameId = $checked[0].value;
         let rawGameData = GameManager.getSavedGameRawData(gameId);
 
-        window.gameManager.startGame(new Game(rawGameData));
+        window.gameManager.selectGame(rawGameData ? new Game(rawGameData) : null);
     }
 
 
@@ -1011,11 +998,9 @@ class GameUI
         const ids = Array.from($checked, input => input.value);
         GameManager.deleteSavedGames(ids);
         if (ids.includes(window.gameManager.getCurrentGame()?.getId()))
-        {
-            GameUI.updateUrl(null);
-            GameUI.setupCurrentGameUi();
-        }
-        GameUI.setupPastGamesUi();
+            window.gameManager.selectGame(null);
+        else
+            GameUI.setupPastGamesUi();
     }
 
 
@@ -1026,10 +1011,7 @@ class GameUI
 
         GameManager.deleteAllGames();
 
-        GameUI.updateUrl(null);
-
-        GameUI.setupCurrentGameUi();
-        GameUI.setupPastGamesUi();
+        window.gameManager.selectGame(null);
     }
 
 
@@ -1204,18 +1186,7 @@ class GameUI
 
     static setupCurrentGameUi()
     {
-        let latestGame = GameManager.getLatestSavedGame();
-        if (!latestGame)
-        {
-            GameUI.replaceChildrenWithElement(
-                document.querySelector("#currentGameSlot", null));
-            window.gameManager.setGame(null);
-            GameUI.updateUrl(null);
-
-            return;
-        }
-
-        window.gameManager.startGame(latestGame);
+        window.gameManager.selectGame(GameManager.getLatestSavedGame());
     }
 
 
@@ -1235,20 +1206,20 @@ class GameUI
     {
         if (!game)
         {
-            window.history.replaceState({}, '', window.location.pathname);
+            if (window.location.hash)
+                window.history.replaceState(null, '', window.location.href.split('#')[0]);
             document.title = `Jeep Score`;
             return;
         }
 
+        const gameTitle = GameUI.getGameTitle(game);
+        document.title = `Jeep Score : ${gameTitle}`;
         if (window.location.hash.substr(1) !== game.getId())
         {
-            let gameTitle = GameUI.getGameTitle(game);
-
             window.history.pushState(game.getId(),
                 gameTitle,
                 "#" + game.getId());
 
-            document.title = `Jeep Score : ${gameTitle}`;
         }
     }
 

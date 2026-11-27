@@ -75,3 +75,30 @@ test('count changes update only the active label and stop at End', async ({ page
     await expect(page.locator('.counter')).toHaveText('0');
     await expect(label).toContainText('0#');
 });
+
+test('history restores each game and clears the board for list and deleted links', async ({ page }) => {
+    const first = await startGame(page, 'Alex');
+    await page.locator('.counter').click();
+    const second = await startGame(page, 'Sam');
+    await page.locator('.notcurrent input').check();
+    await page.getByRole('button', { name: 'Load' }).click();
+    await expect(page).toHaveURL(first);
+    await page.reload();
+    await expect(page.locator('.counter')).toHaveText('1');
+    await page.goBack();
+    await expect(page).toHaveURL(second);
+    await expect(page.locator('.scoreBoard .name').last()).toHaveText('Sam');
+    await page.goBack();
+    await expect(page.locator('.counter')).toHaveText('1');
+    await page.goBack();
+    await expect(page.locator('#currentGameSlot')).toBeEmpty();
+    await expect(page.locator('.current')).toHaveCount(0);
+    await page.goForward();
+    await expect(page.locator('.counter')).toHaveText('1');
+    await page.locator('.notcurrent input').check();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.goForward();
+    await expect(page).toHaveURL(gameFile);
+    await expect(page.locator('#currentGameSlot')).toBeEmpty();
+    await expect(page.getByRole('checkbox')).toHaveCount(1);
+});
