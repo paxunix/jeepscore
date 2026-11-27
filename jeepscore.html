@@ -453,15 +453,7 @@ class Game
             };
         }
 
-        return {
-            columns: [
-                { name: "Name", prop: "name", classList: [ "name" ] },
-                { name: "Low", prop: "min", classList: [ "score" ] },
-                { name: "Bid", prop: "bid", classList: [ "score", "bid"] },
-                { name: "High", prop: "max", classList: [ "score" ] },
-            ],
-            data: scoreData,
-        }
+        return scoreData;
     }
 
 
@@ -501,13 +493,7 @@ class Game
             ];
         }
 
-        return {
-            columns: [
-                { name: "Name", prop: "name", classList: [ "name" ] },
-                { name: "Bid", prop: "bid", classList: [ "score", "bid" ] },
-            ],
-            data: scoreData,
-        }
+        return scoreData;
     }
 
 
@@ -690,18 +676,28 @@ class GameUI
     }
 
 
-    static renderScoreBoard(gameContainer, scoreData)
+    static renderScoreBoard(gameContainer, game, scoreData)
     {
+        const columns = [
+            { name: "Name", prop: "name", classList: [ "name" ] },
+        ];
+        if (game.getScoreAlgorithm() === "SPREAD_SPLIT")
+            columns.push(
+                { name: "Low", prop: "min", classList: [ "score" ] },
+                { name: "Bid", prop: "bid", classList: [ "score", "bid" ] },
+                { name: "High", prop: "max", classList: [ "score" ] },
+            );
+        else
+            columns.push({ name: "Bid", prop: "bid", classList: [ "score", "bid" ] });
+
         let $table = gameContainer.querySelector("table.scoreBoard");
         $table.replaceChildren();
 
-        GameUI.buildScoreBoardHeader($table.insertRow(),
-            scoreData.columns);
+        GameUI.buildScoreBoardHeader($table.insertRow(), columns);
 
-        for (let v of Object.values(scoreData.data).sort((a,b) => a.name.localeCompare(b.name)))
+        for (let v of Object.values(scoreData).sort((a,b) => a.name.localeCompare(b.name)))
         {
-            GameUI.buildScoreBoardPlayerRow($table.insertRow(),
-                scoreData.columns, v);
+            GameUI.buildScoreBoardPlayerRow($table.insertRow(), columns, v);
         }
     }
 
@@ -790,7 +786,7 @@ class GameUI
         window.gameManager.setGame(game);
         const panel = document.querySelector("#currentGameSlot");
         GameUI.updateCounter(panel, game);
-        GameUI.renderScoreBoard(panel, game.getScoreData());
+        GameUI.renderScoreBoard(panel, game, game.getScoreData());
         const label = document.querySelector(".pastGamesList .current .labelText");
         if (label)
             label.textContent = GameUI.getGameDisplayString(game);
@@ -949,13 +945,13 @@ class GameUI
         GameUI.allowCounterActions(!game.getEndTime(), gameContainer);
         GameUI.updateCounter(gameContainer, game);
         const scores = game.getScoreData();
-        GameUI.renderScoreBoard(gameContainer, scores);
+        GameUI.renderScoreBoard(gameContainer, game, scores);
         GameUI.updateTimes(gameContainer, game);
         gameContainer.querySelector(".ruleName").textContent = SCORE_ALGORITHMS[game.getScoreAlgorithm()];
 
         if (game.getEndTime())
         {
-            const winners = Object.values(scores.data).filter(row => row.isWin).map(row => row.name);
+            const winners = Object.values(scores).filter(row => row.isWin).map(row => row.name);
             const result = gameContainer.querySelector(".result");
             result.textContent = winners.length
                 ? "Winner" + (winners.length === 1 ? ": " : "s: ") + winners.join(", ")
