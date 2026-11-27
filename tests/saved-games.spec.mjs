@@ -87,7 +87,7 @@ test('history restores each game and clears the board for list and deleted links
     await expect(page.locator('.counter')).toHaveText('1');
     await page.goBack();
     await expect(page).toHaveURL(second);
-    await expect(page.locator('.scoreBoard .name').last()).toHaveText('Sam');
+    await expect(page.locator('.scoreBoard .name').last()).toContainText('Sam');
     await page.goBack();
     await expect(page.locator('.counter')).toHaveText('1');
     await page.goBack();

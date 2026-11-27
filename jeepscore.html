@@ -82,6 +82,8 @@
       background-color: yellow;
     }
 
+    .rowStatus { display: block; font-weight: normal; }
+
     table.scoreBoard .win {
       background-color: limegreen;
     }
@@ -537,6 +539,7 @@ class Game
                 isLow: isLow,
                 isHigh: isHigh,
                 isWin: isWin,
+                status: isWin ? "In range" : isLow ? "Below range" : "Above range",
                 rowClassList: [ isWin ? "win" : isLow ? "yellow" : "lose" ]
             };
         }
@@ -583,6 +586,7 @@ class Game
             let pid = p.getId();
             let diff = scoreData[pid].diff;
             scoreData[pid].isWin = diff >=0 && diff <= smallestDiff;
+            scoreData[pid].status = scoreData[pid].isWin ? "Best bid" : diff < 0 ? "Overbid" : "Outbid";
             scoreData[pid].rowClassList = [
                 scoreData[pid].isWin ? "win" : "lose"
             ];
@@ -858,9 +862,15 @@ class GameUI
         for (let c of columns)
         {
             let $td = document.createElement("td");
-            $td.setAttribute("scope", "col");
             $td.innerText = data[c.prop];
             $td.classList.add(...c.classList);
+            if (c.prop === "name")
+            {
+                const status = document.createElement("span");
+                status.className = "rowStatus";
+                status.textContent = data.status;
+                $td.append(" ", status);
+            }
 
             $tr.appendChild($td);
         }
