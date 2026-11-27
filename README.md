@@ -121,7 +121,11 @@ share the win. If all bids exceed the count, everyone loses.
 A Few Other Details
 ============
 
-You can download the page and save it to use locally if you want.
+For offline play, open the gameboard before your trip and tap **Download
+playable copy**. Open the downloaded HTML file to start your game. To resume,
+reopen the same file, select the game under Saved Games, and tap Load. The
+hosted page and downloaded copy keep separate saves. Chrome’s Save page
+command can create a snapshot with inactive buttons.
 
 You can have more than one game in progress, but can only have one visible
 at a time.

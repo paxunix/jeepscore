@@ -1494,6 +1494,14 @@ class GameUI
     <div id="pastGamesSlot"></div>
   </div>
 
+  <section id="offlineDownload" hidden>
+    <p><a href="./jeepscore.html" download="jeepscore.html">Download playable copy</a></p>
+    <p>Before your trip, download the file and open it to start your game.
+      To resume, reopen the same file, select your game under Saved Games, and tap Load.
+      The hosted page and downloaded file keep separate saves.
+      Chrome’s Save page command can create a snapshot with inactive buttons.</p>
+  </section>
+
   <div class="plug">
     <div class="projectlink">
       <a href="https://github.com/paxunix/jeepscore" target="_blank">Check out this project on Github</a>
@@ -1502,6 +1510,7 @@ class GameUI
 
 <script>
 // Main
+document.querySelector("#offlineDownload").hidden = !["http:", "https:"].includes(location.protocol);
 GameUI.start();
 </script>
 </body>
