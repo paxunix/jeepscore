@@ -693,7 +693,7 @@ class GameUI
     static renderScoreBoard(gameContainer, scoreData)
     {
         let $table = gameContainer.querySelector("table.scoreBoard");
-        GameUI.replaceChildrenWithElement($table, null);
+        $table.replaceChildren();
 
         GameUI.buildScoreBoardHeader($table.insertRow(),
             scoreData.columns);
@@ -965,7 +965,7 @@ class GameUI
                 .classList.add("finishedGame");
         }
 
-        GameUI.replaceChildrenWithElement($target, gameContainer);
+        $target.replaceChildren(gameContainer);
 
         GameUI.setUiState_allowEnd();
     }
@@ -1051,7 +1051,7 @@ class GameUI
         newGameTmpl.querySelector("#startGameButton")
             .addEventListener("click", GameUI.start_click);
 
-        GameUI.replaceChildrenWithElement(document.querySelector("#newGameSlot"), newGameTmpl);
+        document.querySelector("#newGameSlot").replaceChildren(newGameTmpl);
 
         GameUI.setUiState_allowStart();
     }
@@ -1169,17 +1169,7 @@ class GameUI
             }
         }
 
-        GameUI.replaceChildrenWithElement(destEl, pastGamesTmpl);
-    }
-
-
-    static replaceChildrenWithElement(targetEl, newEl)
-    {
-        while (targetEl.firstChild)
-            targetEl.firstChild.remove();
-
-        if (newEl)
-            targetEl.appendChild(newEl);
+        destEl.replaceChildren(pastGamesTmpl);
     }
 
 
