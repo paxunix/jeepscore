@@ -194,19 +194,8 @@
       text-decoration: none;
     }
 
-    .helplink {
-      padding: 0.5em;
-      font-size: 0.7rem;
-      color: #d51919;
-      text-decoration: none;
-    }
-
-    .helplink :link {
-      color: #d51919;
-    }
-
-    .helplink :visited {
-      color: #d51919;
+    #gameHelp {
+      max-width: min(36em, 85vw);
     }
   </style>
 
@@ -708,6 +697,10 @@ class GameUI
 
         window.addEventListener("popstate", GameUI.setupCurrentGameUi);
         GameUI.allowBodyClick();
+        document.querySelector(".game").addEventListener("click", evt => {
+            if (evt.target.closest(".helpButton"))
+                document.querySelector("#gameHelp").showModal();
+        });
 
         // To try and prevent reloading the page on mobile because your
         // browser has been swapped out and tries to reload the page upon
@@ -1400,9 +1393,7 @@ class GameUI
               Elapsed: <span class="elapsedTimeValue"></span>
             </div>
           </div>
-          <div class="helplink">
-            <a href="https://paxunix.github.io/jeepscore/README.html" target="_blank">HELP</a>
-          </div>
+          <div><button type="button" class="helpButton">Help</button></div>
         </div>
         <hr/>
         <p class="result" hidden></p>
@@ -1432,9 +1423,7 @@ class GameUI
           <button id="deleteAllGamesButton">Delete All</button>
         </div>
       </div>
-      <div class="helplink">
-        <a href="https://paxunix.github.io/jeepscore/README.html" target="_blank">HELP</a>
-      </div>
+      <div><button type="button" class="helpButton">Help</button></div>
     </fieldset>
   </template>
 
@@ -1468,9 +1457,7 @@ class GameUI
             <button id="startGameButton">Start</button>
           </div>
         </div>
-        <div class="helplink">
-          <a href="https://paxunix.github.io/jeepscore/README.html" target="_blank">HELP</a>
-        </div>
+        <div><button type="button" class="helpButton">Help</button></div>
     </fieldset>
   </template>
 
@@ -1493,6 +1480,24 @@ class GameUI
     <div id="newGameSlot"></div>
     <div id="pastGamesSlot"></div>
   </div>
+
+  <dialog id="gameHelp" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">How to play</h2>
+    <p>Agree on what counts and when to stop. Everyone predicts the same group total.
+      Choose a scoring rule in New Game. Each player taps Add Player, enters a name
+      and a whole-number bid, then taps Bid! to hide it. Tap Start to lock the rule
+      and reveal the bids.</p>
+    <p>Tap the count or the up arrow once per sighting. Use the down arrow to correct
+      a mistake. Tap End to finish and see who won.</p>
+    <p><strong>Spread Split.</strong> Subtract the lowest bid from the highest,
+      divide by the number of players, and round down. Each player wins if the
+      count is within that distance of their bid, including both endpoints.</p>
+    <p><strong>Price Is Right.</strong> The highest bid at or below the count wins.
+      All players tied at that bid win. Either rule can have multiple winners or none.</p>
+    <p>To resume offline, reopen the same file, check your game under Saved Games,
+      and tap Load.</p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
 
   <section id="offlineDownload" hidden>
     <p><a href="./jeepscore.html" download="jeepscore.html">Download playable copy</a></p>
