@@ -165,7 +165,7 @@ make install   # Install locked packages and the matching Chromium headless shel
 make test      # Build the local HTML and test it offline.
 ```
 
-Use `make run` to open the built file in your desktop browser. To select
+Use `make help` to list the targets. Use `make run` to open the built file in your desktop browser. To select
 a browser, use a command such as `make run BROWSER=firefox`.
 
 The first installation needs internet access. If Playwright reports missing
