@@ -175,20 +175,6 @@ class GameManager
     }
 
 
-    selectGame(game, savedGames)
-    {
-        this.setGame(game);
-        const slot = document.querySelector("#currentGameSlot");
-        if (game)
-            GameUI.renderGame(game, slot);
-        else
-            slot.replaceChildren();
-
-        GameUI.setupPastGamesUi(savedGames);
-        GameUI.updateUrl(game);
-    }
-
-
     static _getRawSavedGamesData()
     {
         try
@@ -808,7 +794,7 @@ class GameUI
         if (!GameManager.saveGame(newGame)) return;
         selector.selectedIndex = 0;
         document.querySelector("#playerEntryContainer").replaceChildren();
-        window.gameManager.selectGame(newGame);
+        GameUI.selectGame(newGame);
         GameUI.setUiState_allowStart();
     }
 
@@ -821,7 +807,7 @@ class GameUI
         const game = new Game(window.gameManager.getCurrentGame());
         game.end();
         if (GameManager.saveGame(game))
-            window.gameManager.selectGame(game);
+            GameUI.selectGame(game);
     }
 
 
@@ -852,7 +838,7 @@ class GameUI
         let gameId = $checked[0].value;
         const games = GameManager.getSavedGames();
         if (games)
-            window.gameManager.selectGame(games.find(game => game.getId() === gameId) ?? null, games);
+            GameUI.selectGame(games.find(game => game.getId() === gameId) ?? null, games);
     }
 
 
@@ -872,7 +858,7 @@ class GameUI
         const ids = Array.from($checked, input => input.value);
         if (!GameManager.deleteSavedGames(ids)) return;
         if (ids.includes(window.gameManager.getCurrentGame()?.getId()))
-            window.gameManager.selectGame(null);
+            GameUI.selectGame(null);
         else
             GameUI.setupPastGamesUi();
     }
@@ -885,7 +871,7 @@ class GameUI
 
         if (!GameManager.deleteAllGames()) return;
 
-        window.gameManager.selectGame(null);
+        GameUI.selectGame(null);
     }
 
 
@@ -927,7 +913,7 @@ class GameUI
             newGame.setName(name.trim());
             if (!GameManager.saveGame(newGame)) return;
             if (window.gameManager.getCurrentGame()?.getId() === gameId)
-                window.gameManager.selectGame(newGame);
+                GameUI.selectGame(newGame);
             else
                 GameUI.setupPastGamesUi();
         }
@@ -1069,7 +1055,21 @@ class GameUI
         }
         GameUI.showStorageMessage("");
         const id = GameUI.getGameIdFromUrl(window.location.href);
-        window.gameManager.selectGame(games.find(game => game.getId() === id) ?? null, games);
+        GameUI.selectGame(games.find(game => game.getId() === id) ?? null, games);
+    }
+
+
+    static selectGame(game, savedGames)
+    {
+        window.gameManager.setGame(game);
+        const slot = document.querySelector("#currentGameSlot");
+        if (game)
+            GameUI.renderGame(game, slot);
+        else
+            slot.replaceChildren();
+
+        GameUI.setupPastGamesUi(savedGames);
+        GameUI.updateUrl(game);
     }
 
 
