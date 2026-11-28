@@ -5,7 +5,7 @@ const gameFile = new URL('../dist/jeepscore.html', import.meta.url);
 test('Start locks the rule for play, reload, and the finished game', async ({ page }) => {
     await page.goto(gameFile.href);
     const selector = page.getByRole('combobox', { name: 'Scoring' });
-    await expect(selector).toHaveValue('SPREAD_SPLIT');
+    await expect(selector).toHaveValue('MEDIAN_DEVIATION');
     await selector.selectOption({ label: 'Price Is Right' });
     await page.getByRole('button', { name: 'Add Player' }).click();
     await page.getByPlaceholder('Player name').fill('Alex');
@@ -14,7 +14,7 @@ test('Start locks the rule for play, reload, and the finished game', async ({ pa
     await page.getByRole('button', { name: 'Start' }).click();
 
     const current = page.locator('#currentGameSlot');
-    await expect(selector).toHaveValue('SPREAD_SPLIT');
+    await expect(selector).toHaveValue('MEDIAN_DEVIATION');
     await expect(current.getByRole('combobox')).toHaveCount(0);
     await expect(current.locator('.ruleName')).toHaveText('Price Is Right');
     await page.reload();
@@ -26,6 +26,16 @@ test('Start locks the rule for play, reload, and the finished game', async ({ pa
     await expect(current.getByRole('button', { name: 'End' })).toBeDisabled();
     await expect(current.getByRole('combobox')).toHaveCount(0);
     await expect(current.locator('.ruleName')).toHaveText('Price Is Right');
+});
+
+test('a new game uses Median Deviation by default', async ({ page }) => {
+    await page.goto(gameFile.href);
+    await page.getByRole('button', { name: 'Add Player' }).click();
+    await page.getByPlaceholder('Player name').fill('Alex');
+    await page.getByPlaceholder('Bid').fill('10');
+    await page.getByRole('button', { name: 'Bid!' }).click();
+    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(page.locator('#currentGameSlot .ruleName')).toHaveText('Median Deviation');
 });
 
 async function openFinishedGame(page, rule, bids, count) {
@@ -62,6 +72,25 @@ test('Spread Split includes the upper endpoint and clamps the lower bound to zer
     const rows = page.locator('.scoreBoard .win');
     await expect(rows).toHaveCount(2);
     await expect(rows.first().getByRole('cell')).toHaveText(['Alex', '0', '0', '4']);
+});
+
+test('Median Deviation limits one extreme bid while keeping its own range', async ({ page }) => {
+    await openFinishedGame(page, 'MEDIAN_DEVIATION', [30, 60, 150, 600], 120);
+    await expect(page.locator('.ruleName')).toHaveText('Median Deviation');
+    await expect(page.locator('.result')).toHaveText('Winners: Sam, Jo');
+    const rows = page.locator('.scoreBoard tr');
+    await expect(rows.nth(1).getByRole('cell')).toHaveText(['Alex', '0', '30', '90']);
+    await expect(rows.nth(2).getByRole('cell')).toHaveText(['Jo', '90', '150', '210']);
+    await expect(rows.nth(3).getByRole('cell')).toHaveText(['Lee', '540', '600', '660']);
+    await expect(rows.nth(4).getByRole('cell')).toHaveText(['Sam', '0', '60', '120']);
+});
+
+test('Median Deviation gives two players half their bid distance as tolerance', async ({ page }) => {
+    await openFinishedGame(page, 'MEDIAN_DEVIATION', [30, 60], 45);
+    await expect(page.locator('.scoreBoard .win .name')).toContainText(['Alex', 'Sam']);
+    const rows = page.locator('.scoreBoard tr');
+    await expect(rows.nth(1).getByRole('cell')).toHaveText(['Alex', '15', '30', '45']);
+    await expect(rows.nth(2).getByRole('cell')).toHaveText(['Sam', '45', '60', '75']);
 });
 
 for (const rule of ['SPREAD_SPLIT', 'PRICE_IS_RIGHT']) {

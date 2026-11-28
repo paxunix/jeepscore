@@ -62,7 +62,7 @@ When the game ends, the board lists all winners or shows “No winning bid.”
 Tap + above the count, or the count itself, to add one. Tap − below the
 count to subtract one.
 
-Choose the scoring rule in New Game. Spread Split is the default. Starting
+Choose the scoring rule in New Game. Median Deviation is the default. Starting
 the game locks its rule for play and for the saved result.
 
 Below the count area are some game-management options.  It's okay to start a
@@ -109,6 +109,23 @@ Player B's range is 16 (bid 20 - split 4) to 24 (bid 20 + split 4)
 Player C's range is 18 (bid 22 - split 4) to 26 (bid 22 + split 4)
 
 If the count is within the player's range, that player is a winner.
+
+**Median Deviation**
+
+Find the median of all bids. For an even number of bids, use the
+average of the two middle bids. Find the distance from each bid to
+that median, then use the median of those distances, rounded down, as
+the tolerance around each player's bid.  This scoring method tends to
+reduce the weight of extreme outliers while still taking their bid
+into account.
+
+For example, if Player A bids 30, Player B bids 60, Player C bids
+150, and Player D bids 600, the median bid is For bids 30, 60, 150,
+and 600, the median bid is 105 and the median distance is 60.  So,
+Player A's range is 0–90, Player B's is 0–120, Player C's is 90–210,
+and Player D's is 540–660. The 600 bid keeps its own range but has
+less effect on the other players' ranges than it would under Spread
+Split.
 
 **Price Is Right**
 
